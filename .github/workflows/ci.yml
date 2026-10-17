@@ -9,7 +9,7 @@ jobs:
       - name: Install TeX Live
         run: |
           sudo apt-get update
-          sudo apt-get install -y texlive-xetex texlive-latex-extra texlive-fonts-recommended texlive-bibtex-extra biber latexmk fonts-liberation fonts-dejavu
+          sudo apt-get install -y texlive-xetex texlive-latex-extra texlive-fonts-recommended texlive-bibtex-extra biber latexmk fonts-liberation fonts-dejavu fonts-crosextra-carlito
       - name: Build proposal (Liberation Serif stands in for Times New Roman)
         working-directory: writing/proposal
         run: |

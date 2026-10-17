@@ -8,8 +8,8 @@
 - Repo, folder tree, AGENTS.md system, nine workflow skills, hook, CI file, docs skeleton.
 - Not run: CI (needs a push), `/audit`, `/scope` skills (files were written by hand from the guide).
 
-### Proposal draft (2026-10-17)
-- `writing/proposal/proposal.tex`, 8 pages, builds with XeLaTeX.
+### Proposal draft (teal medical-journal template) (2026-10-17)
+- `writing/proposal/proposal.tex`, 7 pages, builds with XeLaTeX.
 - `writing/refs.bib` 19 entries, **all unverified**.
 
 ## In progress

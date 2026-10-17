@@ -1,7 +1,7 @@
 # writing/
 
 ## Chapter map
-- `proposal/proposal.tex` is the 8 page research proposal (all RQs). Build: `cd writing/proposal && latexmk -xelatex proposal.tex`.
+- `proposal/proposal.tex` is the 7 page research proposal (all RQs). Build: `cd writing/proposal && latexmk -xelatex proposal.tex`.
 - Thesis chapters (`00-abstract` to `07-conclusion`) are not created yet. Each will state which RQs it answers.
 - `refs.bib` is shared. `figures/` holds generated figures only.
 

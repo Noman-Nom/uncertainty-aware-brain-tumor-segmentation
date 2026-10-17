@@ -1,16 +1,17 @@
 % !TEX program = xelatex
 % Build: latexmk -xelatex proposal.tex   (biber is called automatically)
-\documentclass[12pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
+%---------------- fonts ----------------
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
-\setsansfont{DejaVu Sans}[Scale=MatchLowercase]
+\setsansfont{Carlito}
 \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
 \usepackage[english]{babel}
-\usepackage[left=2.5cm,right=2cm,top=2cm,bottom=2.2cm]{geometry}
+\usepackage[left=2.4cm,right=2.2cm,top=2.3cm,bottom=2.3cm,headheight=15pt]{geometry}
 \usepackage{setspace}
 \usepackage{microtype}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -19,89 +20,152 @@
 \usepackage{amsmath,amssymb}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
+\usepackage{lastpage}
 \usepackage{caption}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc,fit,backgrounds}
+\usepackage{pgfgantt}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
 \usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=4,minbibnames=3,giveninits=true,url=false,isbn=false,eprint=true]{biblatex}
 \addbibresource{../refs.bib}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
+%---------------- palette (clinical teal + signal coral) ----------------
+\definecolor{accent}{HTML}{0B6E7F}
+\definecolor{accentdark}{HTML}{084B58}
+\definecolor{accentlight}{HTML}{E6F3F5}
+\definecolor{signal}{HTML}{E4572E}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{muted}{HTML}{5F6B76}
+\definecolor{rule}{HTML}{C9D6DB}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+
+%---------------- text ----------------
 \onehalfspacing
-\setstretch{1.12}
-\setlength{\parindent}{1.25cm}
-\setlength{\parskip}{0pt}
-\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
-\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setstretch{1.1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=1.2em}
+\captionsetup{font={small,sf},labelfont={bf,color=accent},skip=5pt}
+\color{ink}
 
-\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
-\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{10pt}{4pt}
-\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\titleformat{\section}[block]{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.55em}{}[{\color{rule}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{accentdark}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
 
-\setlength{\headheight}{14.5pt}
 \pagestyle{fancy}
 \fancyhf{}
-\renewcommand{\headrulewidth}{0.3pt}
-\fancyhead[L]{\small\itshape Anit Hussain --- Master's thesis proposal}
-\fancyhead[R]{\small\itshape NUST MISIS}
-\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{muted} Uncertainty-Aware Brain Tumor Segmentation}
+\fancyhead[R]{\sffamily\footnotesize\color{muted} Master's thesis proposal \textbullet\ A.\ Hussain}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted} NUST MISIS \textbullet\ Data Science, 09.04.01}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted} Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{{\color{rule}\hrule width\headwidth height 0.4pt}}
 
+%---------------- helpers ----------------
 \newcommand{\Dice}{\mathrm{Dice}}
-\newcommand{\WT}{\mathrm{WT}}
-\newcommand{\TC}{\mathrm{TC}}
-\newcommand{\ET}{\mathrm{ET}}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{white}#1}}
+\newcommand{\rowhead}{\rowcolor{accent}}
+\newtcolorbox{callout}[1][]{enhanced,breakable,frame hidden,colback=accentlight,borderline west={2.5pt}{0pt}{accent},
+  left=9pt,right=8pt,top=5pt,bottom=5pt,boxrule=0pt,arc=0pt,#1}
+\newtcolorbox{hypo}{enhanced,frame hidden,colback=signal!7,borderline west={2.5pt}{0pt}{signal},
+  left=9pt,right=8pt,top=4pt,bottom=4pt,boxrule=0pt,arc=0pt}
+\newcommand{\stat}[2]{\begin{minipage}[t]{0.235\linewidth}\centering{\sffamily\bfseries\large\color{accent}#1}\\[-1pt]{\sffamily\scriptsize\color{muted}#2}\end{minipage}}
 
 \begin{document}
 
 %====================== TITLE PAGE ======================
 \begin{titlepage}
 \thispagestyle{empty}
-\centering
-\setstretch{1.15}
-{\normalsize Ministry of Science and Higher Education of the Russian Federation\par}
-\vspace{4pt}
-{\normalsize\bfseries NATIONAL UNIVERSITY OF SCIENCE AND TECHNOLOGY ``MISIS''\par}
-\vspace{4pt}
-{\normalsize COLLEGE OF IT \& COMPUTER SCIENCE\par}
-{\normalsize Department of Computer-aided Design and Engineering Design\par}
-\vspace{10pt}
-\rule{\textwidth}{0.6pt}\par
-\vspace{4pt}
-{\normalsize Program: \textbf{Data Science}\qquad Direction: \textbf{09.04.01}\par}
+\newgeometry{left=2.2cm,right=1.6cm,top=1.6cm,bottom=1.4cm}
+\setstretch{1.1}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[accent] (current page.north west) rectangle ([xshift=0.9cm]current page.south west);
+  \fill[signal] ([xshift=0.9cm]current page.north west) rectangle ([xshift=1.05cm]current page.south west);
+\end{tikzpicture}
 
-\vspace{3.2cm}
-{\Large\bfseries MASTER'S THESIS RESEARCH PROPOSAL\par}
+\sffamily
+{\footnotesize\color{muted} Ministry of Science and Higher Education of the Russian Federation}\\[3pt]
+{\large\bfseries\color{accentdark} NATIONAL UNIVERSITY OF SCIENCE AND TECHNOLOGY ``MISIS''}\\[2pt]
+{\small COLLEGE OF IT \& COMPUTER SCIENCE}\\
+{\small Department of Computer-aided Design and Engineering Design}\\[5pt]
+{\color{accent}\rule{\linewidth}{0.8pt}}\\[3pt]
+{\small Program: \textbf{Data Science} \hfill Direction: \textbf{09.04.01}}
+
+\vspace{1.5cm}
+{\small\bfseries\color{signal}\MakeUppercase{Master's thesis research proposal}}\\[8pt]
+{\fontsize{27}{31}\selectfont\bfseries\color{accentdark} Uncertainty-Aware\\ Brain Tumor Segmentation\\ from Multimodal MRI\par}
+\vspace{8pt}
+{\Large\color{accent} A resource-efficient 3D U-Net with test-time-augmentation uncertainty\par}
+\vspace{6pt}
+{\small\color{muted} Medical image analysis \textbullet\ Deep learning \textbullet\ Reliable AI \textbullet\ BraTS 2023 GLI\par}
+
 \vspace{1.0cm}
-{\LARGE\bfseries Uncertainty-Aware Brain Tumor Segmentation\\[4pt] from Multimodal MRI\\[4pt]
-\large Using a Resource-Efficient 3D U-Net\par}
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % stylised illustration only (no patient data): axial head slice, tumour, uncertainty margin
+  \draw[line width=1.6pt,accent] (0,0) ellipse (2.0 and 2.35);
+  \draw[line width=0.7pt,accent!70] (0,0) ellipse (1.75 and 2.1);
+  \fill[accent!15] (0,0) ellipse (1.72 and 2.07);
+  \draw[accent!60,line width=0.9pt] (0,-1.9) .. controls (-0.2,-0.4) .. (0,1.9);
+  \draw[accent!45,line width=0.7pt] (-1.2,0.3) .. controls (-0.7,0.9) .. (-0.6,1.4);
+  \draw[accent!45,line width=0.7pt] (-1.1,-0.7) .. controls (-0.7,-1.0) .. (-0.55,-1.4);
+  \draw[accent!45,line width=0.7pt] (1.2,-0.7) .. controls (0.9,-1.1) .. (0.55,-1.4);
+  \fill[signal!70] (0.75,0.55) .. controls (1.25,0.9) and (1.45,0.15) .. (1.05,-0.2)
+    .. controls (0.75,-0.45) and (0.35,0.0) .. cycle;
+  \draw[signal,dashed,line width=0.9pt] (0.6,0.75) .. controls (1.5,1.25) and (1.85,0.2) .. (1.2,-0.45)
+    .. controls (0.65,-0.85) and (0.1,-0.1) .. cycle;
+  \node[font=\sffamily\scriptsize,color=muted,anchor=west] at (2.5,0.7) {predicted tumour};
+  \node[font=\sffamily\scriptsize,color=signal,anchor=west] at (2.5,0.2) {uncertainty margin};
+  \draw[muted,thin] (2.45,0.7)--(1.2,0.45); \draw[signal,thin] (2.45,0.2)--(1.75,0.3);
+\end{tikzpicture}
+
+{\sffamily\scriptsize\color{muted} Schematic illustration, not patient data.}
+\end{center}
 
 \vfill
-\begin{flushleft}
-\setstretch{1.3}
-\hspace{5.2cm}\begin{tabular}{@{}ll@{}}
-\textbf{Student:}    & Anit Hussain \\
-\textbf{Roll No.:}   & \texttt{----------} \\
-\textbf{Supervisor:} & Kalitin Denis Vladimirovich \\[10pt]
-\textbf{Supervisor's approval:} & \rule{4.2cm}{0.4pt} \\
-\textbf{Date:}       & \rule{4.2cm}{0.4pt} \\
+\begin{tcolorbox}[enhanced,frame hidden,colback=accentlight,borderline west={3pt}{0pt}{accent},left=10pt,top=6pt,bottom=6pt,boxrule=0pt,arc=0pt]
+\renewcommand{\arraystretch}{1.7}\setstretch{1}\setlength{\parskip}{0pt}
+\begin{tabular}{@{}l@{\hspace{1.2cm}}l@{}}
+\textcolor{muted}{Student} & \textbf{Anit Hussain}\\
+\textcolor{muted}{Roll No.} & \texttt{----------}\\
+\textcolor{muted}{Supervisor} & \textbf{Kalitin Denis Vladimirovich}\\[6pt]
+\textcolor{muted}{Supervisor's approval} & \rule{4.2cm}{0.4pt}\quad \textcolor{muted}{Date:} \rule{2.4cm}{0.4pt}
 \end{tabular}
-\end{flushleft}
-\vspace{1.6cm}
-{\normalsize Moscow\\2026\par}
+\end{tcolorbox}
+\vspace{4pt}
+\begin{center}{\small\color{accentdark}\bfseries Moscow \textbullet\ 2026}\end{center}
+\restoregeometry
 \end{titlepage}
 
 \setcounter{page}{2}
+\rmfamily
 
 %====================== ABSTRACT ======================
-\section*{Abstract}
-\addcontentsline{toc}{section}{Abstract}
-Deep networks segment glioma sub-regions in multimodal MRI with high average overlap, yet a single mask does not tell a reader which parts of it can be trusted. This proposal studies a practical question: \emph{how well do cheap, inference-time uncertainty estimates identify the voxels and the patients on which a compact 3D U-Net fails?} We will train a small 3D U-Net (a few million parameters) on the BraTS 2023 adult glioma (GLI) training set using patch-based training that fits a 4~GB laptop GPU, estimate uncertainty with test-time augmentation (TTA), and compare it against a single-pass softmax-confidence baseline under a fixed, patient-level protocol. Error detection is evaluated at the voxel level (AUROC/AUPRC inside a tumour neighbourhood, filtered Dice) and at the patient level (rank correlation between uncertainty and Dice), with bootstrap confidence intervals and paired tests across held-out patients. A research web application will let a reviewer inspect slices, predicted regions, uncertainty heat-maps and metrics. The work is a research prototype, not a clinical tool, and no performance level is assumed in advance.
+\begin{callout}
+{\sffamily\bfseries\color{accent}\large Abstract}\par\vspace{2pt}
+\small\setstretch{1.08}
+Deep networks segment glioma sub-regions in multimodal MRI with high average overlap, yet a single mask does not tell a reader which parts of it can be trusted. This proposal studies a practical question: \emph{how well do cheap, inference-time uncertainty estimates identify the voxels and the patients on which a compact 3D U-Net fails?} We will train a small 3D U-Net (a few million parameters) on the BraTS 2023 adult glioma (GLI) training set using patch-based training that fits a 4~GB laptop GPU, estimate uncertainty with test-time augmentation (TTA), and compare it against a single-pass softmax-confidence baseline under a fixed, patient-level protocol. Error detection is evaluated at the voxel level (AUROC/AUPRC inside a tumour neighbourhood, filtered Dice) and at the patient level (rank correlation between uncertainty and Dice), with bootstrap confidence intervals and paired tests across held-out patients. A research web application will let a reviewer inspect slices, predictions, uncertainty heat-maps and metrics. The work is a research prototype, not a clinical tool, and no performance level is assumed in advance.
 
-\medskip\noindent\textbf{Keywords:} brain tumor segmentation, 3D U-Net, uncertainty estimation, test-time augmentation, BraTS, reliable AI.
+\smallskip
+{\sffamily\bfseries\color{accentdark}Keywords:} brain tumor segmentation, 3D U-Net, uncertainty estimation, test-time augmentation, BraTS, reliable AI
+\end{callout}
+
+\vspace{4pt}
+\noindent\begin{tcolorbox}[enhanced,frame hidden,colback=white,boxrule=0pt,arc=0pt,top=2pt,bottom=2pt,
+  borderline north={0.6pt}{0pt}{rule},borderline south={0.6pt}{0pt}{rule}]
+\stat{BraTS 2023 GLI}{dataset, four MRI sequences}\hfill
+\stat{3D U-Net}{compact, patch-based}\hfill
+\stat{4 GB VRAM}{Quadro T2000 Max-Q}\hfill
+\stat{16 weeks}{plan to submission}
+\end{tcolorbox}
 
 %====================== 1 INTRODUCTION ======================
 \section{Introduction and Motivation}
-Gliomas are the most common primary malignant brain tumours in adults. Their treatment planning and follow-up rely on delineating the whole tumour, the tumour core and the enhancing tumour in multimodal MRI. Manual delineation is slow and varies between raters, which motivated the Brain Tumor Segmentation (BraTS) benchmark series \cite{menze2015,bakas2017,baid2021}. Convolutional encoder--decoder networks, from the 2D U-Net \cite{ronneberger2015} to 3D variants \cite{cicek2016}, self-configuring pipelines such as nnU-Net \cite{isensee2021} and BraTS winners \cite{myronenko2019}, now reach high mean Dice on this benchmark.
+Gliomas are the most common primary malignant brain tumours in adults. Treatment planning and follow-up rely on delineating the whole tumour, the tumour core and the enhancing tumour in multimodal MRI. Manual delineation is slow and varies between raters, which motivated the Brain Tumor Segmentation (BraTS) benchmark series \cite{menze2015,bakas2017,baid2021}. Convolutional encoder--decoder networks, from the 2D U-Net \cite{ronneberger2015} to 3D variants \cite{cicek2016}, self-configuring pipelines such as nnU-Net \cite{isensee2021} and BraTS winners \cite{myronenko2019}, now reach high mean Dice on this benchmark.
 
 A mean score hides the cases that matter in practice: a network can output a clean-looking mask that is wrong at an ambiguous boundary or on an atypical tumour. For a model to be useful as decision \emph{support}, its output should come with a signal of when to distrust it. Uncertainty estimation addresses this \cite{kendall2017,abdar2021}, and the QU-BraTS challenge showed that uncertainty can be benchmarked on BraTS data \cite{mehta2022}. Most strong results, however, rely on large models, ensembles or multi-GPU training, which are out of reach for many students, small laboratories and clinics. Whether \emph{inexpensive} uncertainty estimates from a \emph{compact} model remain informative is less clear, and that is the question this thesis addresses.
 
@@ -111,28 +175,29 @@ A mean score hides the cases that matter in practice: a network can output a cle
 
 \textbf{Uncertainty.} Predictive uncertainty is commonly split into epistemic (model) and aleatoric (data) parts \cite{kendall2017}. Practical estimators include Monte Carlo (MC) dropout \cite{gal2016}, deep ensembles \cite{lakshminarayanan2017} and test-time augmentation \cite{wang2019tta}. Ensembles are usually the strongest but multiply training cost; MC dropout needs dropout in the trained network; TTA needs only extra forward passes of an already-trained model. Studies of medical segmentation caution that uncertainty maps are often only moderately aligned with errors and depend on the architecture, loss and evaluation protocol \cite{jungo2019,nair2020}. Calibration of the underlying probabilities is a related but distinct concern \cite{guo2017}.
 
-\textbf{Gap addressed.} The literature review (weeks 1--2) will confirm the exact gap; on current evidence we expect it to be this: (i) uncertainty benefits are rarely reported \emph{together with} their compute cost on commodity hardware, (ii) evaluations often aggregate over voxels and so hide per-patient behaviour, and (iii) a fair, matched-protocol comparison between a cheap uncertainty estimate and the free by-product of the segmentation network (its softmax confidence) is not always reported. We do not claim a new uncertainty algorithm. The contribution is a controlled, reproducible, patient-level empirical study, with an open demonstration application.
+\begin{callout}
+\textbf{Gap addressed.} The literature review (weeks 1--2) will confirm the exact gap; on current evidence we expect it to be this: (i) uncertainty benefits are rarely reported \emph{together with} their compute cost on commodity hardware, (ii) evaluations often aggregate over voxels and so hide per-patient behaviour, and (iii) a fair, matched-protocol comparison between a cheap uncertainty estimate and the free by-product of the segmentation network (its softmax confidence) is not always reported. We do not claim a new uncertainty algorithm. The contribution is a controlled, reproducible, patient-level empirical study with an open demonstration application.
+\end{callout}
 
 %====================== 3 PROBLEM / RQ ======================
 \section{Problem Statement, Research Questions and Hypotheses}
 \textbf{Aim.} To develop and evaluate a resource-efficient 3D U-Net for multimodal glioma segmentation and to determine whether test-time-augmentation uncertainty identifies unreliable predictions better than single-pass softmax confidence.
 
-\medskip
-\noindent\textbf{Primary research question.} To what extent does TTA-based uncertainty identify segmentation errors of a compact 3D U-Net on held-out BraTS 2023 GLI patients, relative to a single-pass confidence baseline?
+\begin{hypo}
+\textbf{Primary research question.} To what extent does TTA-based uncertainty identify segmentation errors of a compact 3D U-Net on held-out BraTS 2023 GLI patients, relative to a single-pass confidence baseline?
+\end{hypo}
 
 \begin{table}[h]
-\centering\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{ID} & \textbf{Question} & \textbf{Testable hypothesis (to be confirmed or rejected)}\\
-\midrule
-RQ1 & How accurately does a compact 3D U-Net segment WT, TC and ET on held-out patients? & Reported descriptively with confidence intervals; no target Dice is fixed in advance.\\
-RQ2 & Is voxel-level TTA uncertainty associated with segmentation errors? & H1: AUROC for error detection inside the tumour neighbourhood exceeds 0.5.\\
-RQ3 & Does TTA uncertainty beat the single-pass confidence baseline? & H2: TTA yields higher AUROC/AUPRC and filtered-Dice area than baseline (paired across patients).\\
-RQ4 & Does patient-level uncertainty predict patient-level failure? & H3: Mean uncertainty correlates negatively with Dice (Spearman $\rho<0$).\\
-RQ5 & What does uncertainty cost on a 4~GB GPU? & Report extra time and peak memory per case.\\
-\bottomrule
+\centering\small\sffamily
+\renewcommand{\arraystretch}{1.25}
+\rowcolors{2}{white}{accentlight}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\rowhead\hd{\strut ID} & \hd{Question} & \hd{Testable hypothesis (confirmed or rejected by data)}\\
+\textcolor{accent}{RQ1} & How accurately does a compact 3D U-Net segment WT, TC and ET on held-out patients? & Reported descriptively with confidence intervals; no target Dice is fixed in advance.\\
+\textcolor{accent}{RQ2} & Is voxel-level TTA uncertainty associated with segmentation errors? & \textbf{H1:} AUROC for error detection inside the tumour neighbourhood exceeds 0.5.\\
+\textcolor{accent}{RQ3} & Does TTA uncertainty beat the single-pass confidence baseline? & \textbf{H2:} TTA yields higher AUROC/AUPRC and filtered-Dice area than baseline (paired across patients).\\
+\textcolor{accent}{RQ4} & Does patient-level uncertainty predict patient-level failure? & \textbf{H3:} Mean uncertainty correlates negatively with Dice (Spearman $\rho<0$).\\
+\textcolor{accent}{RQ5} & What does uncertainty cost on a 4~GB GPU? & Report extra time and peak memory per case.\\
 \end{tabularx}
 \caption{Research questions and hypotheses. Negative or inconclusive outcomes will be reported as such.}
 \label{tab:rq}
@@ -140,7 +205,7 @@ RQ5 & What does uncertainty cost on a 4~GB GPU? & Report extra time and peak mem
 
 %====================== 4 OBJECTIVES ======================
 \section{Objectives}
-\begin{enumerate}[leftmargin=1.2cm]
+\begin{enumerate}[label={\sffamily\bfseries\color{accent}O\arabic*.},leftmargin=2em]
 \item Review segmentation and uncertainty literature and fix the research gap with the supervisor.
 \item Audit BraTS 2023 GLI: files, modalities, spacing, orientation, label values, patient identifiers.
 \item Create a fixed, seeded, patient-level train/validation/test split, protected by an automated leakage test.
@@ -152,11 +217,11 @@ RQ5 & What does uncertainty cost on a 4~GB GPU? & Report extra time and peak mem
 
 %====================== 5 DATA ======================
 \section{Data}
-\textbf{Dataset.} The study uses the BraTS 2023 GLI training set, which is already available locally and is described by the challenge organisers \cite{menze2015,bakas2017,baid2021,bakas2018}. Each case has four co-registered, skull-stripped MRI sequences---native T1 (T1n), post-contrast T1 (T1c), T2-weighted (T2w) and T2-FLAIR (T2f)---and an expert-corrected label map. About 1\,251 cases were observed locally; this count, file completeness and the label values (expected: necrotic core, oedema and enhancing tumour, merged into the overlapping regions WT, TC and ET) will be \emph{verified by an automated audit} against the official documentation rather than assumed from earlier BraTS editions.
+\textbf{Dataset.} The study uses the BraTS 2023 GLI training set, already available locally and described by the challenge organisers \cite{menze2015,bakas2017,baid2021,bakas2018}. Each case has four co-registered, skull-stripped MRI sequences---native T1 (T1n), post-contrast T1 (T1c), T2-weighted (T2w) and T2-FLAIR (T2f)---and an expert-corrected label map. About 1\,251 cases were observed locally; this count, file completeness and the label values (expected: necrotic core, oedema and enhancing tumour, merged into the overlapping regions WT, TC and ET) will be \emph{verified by an automated audit} against the official documentation rather than assumed from earlier BraTS editions.
 
 \textbf{Splits.} All cases are split at the patient level (70\,\%/15\,\%/15\,\%, fixed seed, manifest stored in the repository). Validation data are used for checkpoint choice and any threshold; the test set is touched once for final reporting. A pilot subset of 50--100 cases is used \emph{only} to debug the pipeline and to measure GPU memory; the reported experiments use the full labelled set, since a test set of 8--15 patients could not support the planned statistics. The BraTS validation data are not used for supervised metrics because their reference masks are not public.
 
-\textbf{Data-use.} MRI data and derived patient images will not be committed to a public repository or exposed in a public demo unless the dataset terms explicitly permit it; citation requirements will be checked before any publication.
+\textbf{Data use.} MRI data and derived patient images will not be committed to a public repository or exposed in a public demo unless the dataset terms explicitly permit it; citation requirements will be checked before any publication.
 
 %====================== 6 METHOD ======================
 \section{Methodology}
@@ -165,22 +230,24 @@ The pipeline is summarised in Fig.~\ref{fig:pipeline}.
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}[
-  node distance=6mm and 7mm,
-  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=9mm,minimum width=19mm,fill=blue!6},
-  data/.style={box,fill=gray!12},
-  result/.style={box,fill=green!10},
-  arr/.style={-{Stealth[length=2mm]},thick}]
-\node[data] (mri) {4 MRI\\ T1n T1c T2w T2f};
-\node[box,right=of mri] (pre) {Preprocess\\ z-score, crop};
-\node[box,right=of pre] (net) {Compact\\ 3D U-Net\\ (patches)};
-\node[box,right=of net] (tta) {Sliding window\\ + $T$ flips (TTA)};
-\node[result,right=of tta] (res) {Mask +\\ uncertainty};
-\node[box,below=7mm of tta] (eval) {Evaluation: Dice, HD95,\\ AUROC, filtered Dice};
-\node[box,below=7mm of res] (app) {Web app\\ (viewer)};
+  font=\sffamily\footnotesize,
+  node distance=5mm and 6mm,
+  box/.style={draw=accent,thick,rounded corners=3pt,align=center,minimum height=10mm,minimum width=20mm,fill=accentlight},
+  data/.style={box,fill=white},
+  result/.style={box,draw=signal,fill=signal!10},
+  arr/.style={-{Stealth[length=2.2mm]},thick,color=accentdark}]
+\node[data] (mri) {\textbf{4 MRI}\\ T1n T1c T2w T2f};
+\node[box,right=of mri] (pre) {\textbf{Preprocess}\\ z-score, crop};
+\node[box,right=of pre] (net) {\textbf{Compact}\\ \textbf{3D U-Net}\\ (patches)};
+\node[box,right=of net] (tta) {\textbf{Sliding window}\\ + $T$ flips (TTA)};
+\node[result,right=of tta] (res) {\textbf{Mask +}\\ \textbf{uncertainty}};
+\node[box,below=8mm of tta] (eval) {\textbf{Evaluation}\\ Dice, HD95, AUROC,\\ filtered Dice};
+\node[data,below=8mm of net] (base) {\textbf{Baseline}\\ single-pass\\ confidence};
+\node[result,below=8mm of res] (app) {\textbf{Web demo}\\ viewer};
 \draw[arr] (mri)--(pre); \draw[arr] (pre)--(net); \draw[arr] (net)--(tta); \draw[arr] (tta)--(res);
-\draw[arr] (res)--(app); \draw[arr] (tta)--(eval);
+\draw[arr] (res)--(app); \draw[arr] (tta)--(eval); \draw[arr] (net)--(base); \draw[arr,dashed] (base)--(eval);
 \end{tikzpicture}
-\caption{Proposed pipeline from MRI input to segmentation, uncertainty, evaluation and the demonstration application.}
+\caption{Proposed pipeline from MRI input to segmentation, uncertainty, evaluation and demonstration application. The dashed arrow marks the matched comparison with the single-pass baseline.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -191,24 +258,22 @@ Image--mask alignment, orientation and spacing are checked with NiBabel and MONA
 The baseline is a compact residual 3D U-Net with a small base width (e.g.\ 16--24 filters) and instance normalisation, taking four input channels and producing three sigmoid outputs for the overlapping regions WT, TC and ET. Training uses random foreground-biased patches (initially $64^3$--$96^3$, final size set by a GPU memory test), batch size 1 with gradient accumulation if needed, mixed precision, AdamW with a cosine schedule, and a Dice\,+\,cross-entropy loss. Checkpoints are chosen by validation Dice. Inference uses sliding windows with overlap. Seeds, library versions, configuration hash and git commit are logged for each run, and at least three seeds are run if the compute budget allows.
 
 \subsection{Uncertainty estimation}
-\emph{Primary method: TTA.} Each volume is predicted under $T$ flip combinations (e.g.\ $T=8$); predictions are mapped back and averaged to $\bar p_c(x)$ for region $c$. The uncertainty map is the binary predictive entropy $H_c(x) = -\bar p_c\log\bar p_c-(1-\bar p_c)\log(1-\bar p_c)$; the variance across passes is reported as a secondary measure. \emph{Baseline:} the same entropy computed from the single un-augmented pass, plus $1-\max(p,1-p)$. Comparing TTA with this free baseline isolates the value of the extra passes. TTA is chosen because it needs no retraining and fits the hardware; \emph{MC dropout} (dropout kept in the network from the start) is an optional second method only if time permits, so that one method is evaluated well rather than several superficially.
+\emph{Primary method: TTA.} Each volume is predicted under $T$ flip combinations (e.g.\ $T=8$); predictions are mapped back and averaged to $\bar p_c(x)$ for region $c$. The uncertainty map is the binary predictive entropy $H_c(x) = -\bar p_c\log\bar p_c-(1-\bar p_c)\log(1-\bar p_c)$; the variance across passes is a secondary measure. \emph{Baseline:} the same entropy computed from the single un-augmented pass, plus $1-\max(p,1-p)$. Comparing TTA with this free baseline isolates the value of the extra passes. TTA is chosen because it needs no retraining and fits the hardware; \emph{MC dropout} is an optional second method only if time permits, so that one method is evaluated well rather than several superficially.
 
 \subsection{Evaluation protocol (fixed before looking at test results)}
 \begin{table}[h]
-\centering\small
-\renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.7cm}@{}}
-\toprule
-\textbf{Aspect} & \textbf{Definition} & \textbf{Reported as}\\
-\midrule
+\centering\footnotesize\sffamily
+\renewcommand{\arraystretch}{1.2}
+\rowcolors{2}{white}{accentlight}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.5cm}@{}}
+\rowhead\hd{Aspect} & \hd{Definition} & \hd{Reported as}\\
 Segmentation & Dice, sensitivity, HD95 for WT/TC/ET; conventions for empty reference or empty prediction stated in advance & Per patient; mean, median, IQR, worst cases\\
-Voxel-level error detection & Error = voxel where prediction $\neq$ reference, restricted to a tumour neighbourhood (dilated union of predicted and reference WT) to avoid background dominating; AUROC and AUPRC & Per patient, then aggregated with bootstrap 95\,\% CI\\
-Filtered Dice & Dice after removing voxels above uncertainty threshold, as in QU-BraTS \cite{mehta2022}; area under the curve & Per region\\
-Patient-level & Spearman $\rho$ between mean uncertainty in the predicted tumour and $1-\Dice$ & $\rho$ with CI\\
+Voxel-level error detection & Error = voxel where prediction $\neq$ reference, restricted to a tumour neighbourhood (dilated union of predicted and reference WT) so background does not dominate; AUROC and AUPRC & Per patient, then aggregated with bootstrap 95\,\% CI\\
+Filtered Dice & Dice after removing voxels above an uncertainty threshold, as in QU-BraTS \cite{mehta2022}; area under the curve & Per region\\
+Patient level & Spearman $\rho$ between mean uncertainty in the predicted tumour and $1-\Dice$ & $\rho$ with CI\\
 Calibration & Expected calibration error of region probabilities \cite{guo2017} & Per region\\
 Cost & Extra inference time and peak GPU memory of TTA versus single pass & Mean per case\\
-Comparison & Paired Wilcoxon signed-rank test over test patients; thresholds chosen on validation data only & $p$-values and effect sizes\\
-\bottomrule
+Comparison & Paired Wilcoxon signed-rank test over test patients; thresholds chosen on validation data only & $p$-values, effect sizes\\
 \end{tabularx}
 \caption{Pre-specified evaluation protocol.}
 \label{tab:eval}
@@ -223,58 +288,65 @@ The second deliverable is an interactive application that lets a supervisor or r
 All development starts on a Dell Precision 5550 laptop with an NVIDIA Quadro T2000 Max-Q GPU (4~GB VRAM). Feasibility is protected by patch-based training, a compact network, batch size 1, mixed precision (tested for stability), checkpointing and memory monitoring; a rented cloud GPU is a fallback for a specific experiment only.
 
 \begin{table}[h]
-\centering\small
-\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Risk} & \textbf{Mitigation}\\
-\midrule
-Training too slow or unstable on 4~GB & Smaller patches/width; pilot first; gradient accumulation; cloud fallback\\
+\centering\footnotesize\sffamily
+\renewcommand{\arraystretch}{1.2}
+\rowcolors{2}{white}{accentlight}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X@{}}
+\rowhead\hd{Risk} & \hd{Mitigation}\\
+Training too slow or unstable on 4~GB & Smaller patches or width; pilot first; gradient accumulation; cloud fallback\\
 Weak segmentation makes error analysis uninformative & Report honestly; analyse by patient subgroup; still valid for the error-detection question\\
 TTA uncertainty no better than the baseline & Reported as a finding; add MC dropout as a secondary comparison\\
 Label or format surprises in BraTS 2023 & Automated audit and documented label mapping before training\\
-Data-use limits public demo & Local demo or synthetic/permitted cases only\\
+Data-use limits a public demo & Local demo, or permitted cases only\\
 Schedule slip & Priority: sound baseline and rigorous evaluation over interface features\\
-\bottomrule
 \end{tabularx}
 \caption{Main risks and mitigations.}
 \label{tab:risk}
 \end{table}
 
 %====================== 9 TIMELINE ======================
+\Needspace{7.2cm}
 \section{Work Plan}
-\begin{table}[h]
-\centering\small
-\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\textwidth}{@{}p{1.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.4cm}@{}}
-\toprule
-\textbf{Weeks} & \textbf{Activities} & \textbf{Deliverable}\\
-\midrule
-1--2 & Literature review; supervisor meeting; fix gap and RQs & Refined RQs, reading notes\\
-3--4 & Dataset audit, label check, patient split, preprocessing & Verified data pipeline\\
-5--7 & 3D U-Net implementation, pilot, full training & Baseline checkpoint\\
-8--9 & Held-out baseline evaluation; error analysis & Baseline results\\
-10--11 & TTA and baseline uncertainty implementation & Uncertainty outputs\\
-12--13 & Error-detection evaluation, statistics & Comparative results\\
-\;7--15$^\dagger$ & Web application (skeleton from week 7 with mock data, integration in weeks 14--15) & Working prototype\\
-16 & Final analysis, writing, presentation & Thesis package\\
-\bottomrule
-\end{tabularx}
-\\[2pt]{\footnotesize $^\dagger$ Runs in parallel with the experimental weeks.}
-\caption{Indicative 16-week plan; to be aligned with the university schedule and milestones.}
-\label{tab:plan}
-\end{table}
+\begin{figure}[H]
+\centering
+\sffamily\scriptsize
+\begin{ganttchart}[
+  hgrid={draw=rule,line width=0.3pt},
+  vgrid={*{16}{draw=rule,line width=0.3pt}},
+  x unit=0.56cm, y unit chart=0.5cm, y unit title=0.45cm,
+  title height=1, title/.style={draw=none,fill=accent},
+  title label font=\sffamily\scriptsize\bfseries\color{white},
+  bar label font=\sffamily\scriptsize, bar height=0.55,
+  bar/.style={draw=none,fill=accent},
+  bar label node/.append style={text width=4.6cm,align=right,anchor=east}]{1}{16}
+\gantttitlelist{1,...,16}{1}\\
+\ganttbar{Literature review, RQs}{1}{2}\\
+\ganttbar{Dataset audit, split, preprocessing}{3}{4}\\
+\ganttbar{3D U-Net build, pilot, training}{5}{7}\\
+\ganttbar{Baseline evaluation, error analysis}{8}{9}\\
+\ganttbar{TTA and baseline uncertainty}{10}{11}\\
+\ganttbar{Error-detection evaluation, statistics}{12}{13}\\
+\ganttbar[bar/.append style={fill=signal}]{Web demo (parallel)}{7}{15}\\
+\ganttbar{Final analysis, writing, defence prep}{16}{16}
+\end{ganttchart}
+\caption{Indicative 16-week plan (weeks on the top axis), to be aligned with the university schedule. The demo runs in parallel with the experiments.}
+\label{fig:plan}
+\end{figure}
 
 %====================== 10 OUTCOMES ======================
 \section{Expected Outcomes, Scope and Ethics}
-\textbf{Outcomes.} (i) A reproducible compact segmentation pipeline with held-out results per patient; (ii) a pre-specified evaluation of TTA uncertainty versus a confidence baseline, including cost; (iii) the web application; (iv) the thesis and code, where every number is regenerated by a script. Results will not be promised in advance, and limitations (single dataset, one architecture, one uncertainty family, no external validation) will be stated.
+\textbf{Outcomes.} (i) A reproducible compact segmentation pipeline with held-out results per patient; (ii) a pre-specified evaluation of TTA uncertainty versus a confidence baseline, including cost; (iii) the web application; (iv) the thesis and code, where every number is regenerated by a script. Results are not promised in advance, and limitations (single dataset, one architecture, one uncertainty family, no external validation) will be stated.
 
 \textbf{Out of scope.} Clinical deployment or validation, diagnosis or treatment advice, large foundation models, exhaustive comparison of architectures or uncertainty methods.
 
 \textbf{Ethics.} Data are used under the BraTS terms; no patient-identifying data are handled beyond the anonymised challenge release; AI assistance in coding and drafting will be disclosed according to university policy, and every citation is checked against its source.
 
-\textbf{Questions for the supervisor.} (1) Is the primary focus on TTA versus softmax confidence appropriate? (2) Which primary metric should lead (voxel-level AUROC, filtered Dice or patient-level $\rho$)? (3) Should an external labelled dataset be considered if one is permitted? (4) What are the department's expectations for novelty, publication and software demonstration?
+\begin{callout}
+\textbf{Questions for the supervisor.} (1) Is the primary focus on TTA versus softmax confidence appropriate? (2) Which primary metric should lead: voxel-level AUROC, filtered Dice or patient-level $\rho$? (3) Should an external labelled dataset be considered if one is permitted? (4) What are the department's expectations for novelty, publication and software demonstration?
+\end{callout}
 
-\printbibliography[title={References}]
+\Needspace{5cm}
+{\renewcommand*{\bibfont}{\footnotesize}\setlength{\bibitemsep}{1.5pt}\setstretch{1.0}
+\printbibliography[title={References}]}
 
 \end{document}

@@ -24,7 +24,7 @@ Empirical study (controlled, patient-level, with costs) plus a system (research 
 | Program | Data Science, direction 09.04.01 |
 | Student / roll no. | Anit Hussain / not given yet |
 | Supervisor | Kalitin Denis Vladimirovich |
-| Template, length, deadlines | Not given. Proposal is 6 to 8 pages (8 built). Thesis template, page limit, language, defence date: **unknown, ask supervisor** |
+| Template, length, deadlines | Not given. Proposal is 6 to 8 pages (7 built). Thesis template, page limit, language, defence date: **unknown, ask supervisor** |
 | Contribution type | Empirical study plus system |
 | Code | Python, PyTorch, MONAI; FastAPI + React for the demo |
 | Machine | Dell Precision 5550, Quadro T2000 Max-Q 4 GB, Linux |

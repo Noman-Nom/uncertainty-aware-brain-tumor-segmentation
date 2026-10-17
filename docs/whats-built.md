@@ -1,12 +1,12 @@
 # What's built
 
 **Last updated:** 2026-10-17, milestone A (repo setup) and proposal draft
-**Last full check:** the proposal builds with `latexmk -xelatex` to 8 pages. Not run: CI, any experiment (none exist), citation verification.
+**Last full check:** the proposal builds with `latexmk -xelatex` to 7 pages. Not run: CI, any experiment (none exist), citation verification.
 
 | # | Feature | Status | What it gives you |
 |---|---|---|---|
 | A | Repo and AI setup | done | Rules, skills, docs layout, pre-commit hook |
-| B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 8 pages |
+| B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup
 Any AI chat reads `AGENTS.md` and starts with the same rules. Enable the hook with `git config core.hooksPath .githooks`.
