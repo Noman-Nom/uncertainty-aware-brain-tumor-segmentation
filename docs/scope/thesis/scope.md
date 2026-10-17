@@ -1,0 +1,48 @@
+# Scope: Uncertainty-Aware Brain Tumor Segmentation from Multimodal MRI
+
+Train a compact 3D U-Net on BraTS 2023 GLI and test whether TTA uncertainty finds errors better than single-pass confidence, then show it in a research demo.
+
+**Build approach:** Tracer Bullet.
+**Workflow:** Beta (after `/develop`, run `/check verify`, then `/test`). GA for features 7 and 9.
+
+## At a glance
+
+| #  | Feature                               | Phase      | Status      |
+| -- | ------------------------------------- | ---------- | ----------- |
+| A  | Repo, environment, AI setup           | Foundation | done        |
+| B  | Proposal and supervisor-approved RQs  | Foundation | in-progress |
+| 1  | Literature map and verified citations | Slice 1    | planned     |
+| 2  | Tracer bullet: tiny end to end        | Slice 1    | planned     |
+| 3  | Dataset audit and download notes      | Slice 2    | planned     |
+| 4  | Patient-level split and leakage test  | Slice 2    | planned     |
+| 5  | Preprocessing and exploration         | Slice 2    | planned     |
+| 6  | Compact 3D U-Net baseline (GPU memory test, training) | Slice 3 | planned |
+| 7  | TTA uncertainty and confidence baseline (GA) | Slice 3 | planned |
+| 8  | Error-detection evaluation and statistics (GA) | Slice 3 | planned |
+| 9  | Web demo                              | Slice 4    | planned     |
+| 10 | Thesis chapters                       | Slice 5    | planned     |
+| 11 | Consistency pass                      | Slice 5    | planned     |
+| 12 | Reproducibility package, final build, defence | Slice 5 | planned |
+
+## Slice 1: Literature and the thin thread
+Proves the question is worth asking and that one tiny pipeline runs end to end.
+
+### 1. Literature map and verified citations · Beta · planned
+**Done when:** every entry in `writing/refs.bib` has a note in `docs/literature/` and is marked verified or removed; the gap paragraph is confirmed with the supervisor.
+
+- [ ] Design it (spec): `/architect literature scope`
+- [ ] Build it: `/develop literature map`
+- [ ] Review it (fresh model): `/check review`
+- [ ] Document it: `/document`
+
+### 2. Tracer bullet: tiny end to end · Beta · planned
+**Done when:** one script loads about 5 BraTS cases, trains a tiny 3D U-Net for a few steps, runs TTA, and writes one Dice and one AUROC to `results/`, with the same numbers on a second run with the same seed.
+
+- [ ] Design it (spec): `/architect tracer bullet`
+- [ ] Build it: `/develop tracer bullet`
+- [ ] Verify it: `/check verify tracer bullet`
+- [ ] Test it: `/test tracer bullet`
+- [ ] Review it (fresh model): `/check review`
+- [ ] Document it: `/document tracer bullet`
+
+Later slices are filled in by `/scope` when they start.
