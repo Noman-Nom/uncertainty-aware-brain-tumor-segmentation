@@ -3,7 +3,7 @@
 ## Chapter map
 - `proposal/proposal.tex` is the 7 page research proposal (all RQs). Build: `cd writing/proposal && latexmk -xelatex proposal.tex`.
 - Thesis chapters (`00-abstract` to `07-conclusion`) are not created yet. Each will state which RQs it answers.
-- `refs.bib` is shared. `figures/` holds generated figures only.
+- `refs.bib` is shared. `figures/` holds generated figures only. `tables/` holds LaTeX tables written by each experiment's `make_table.py`; it is ignored by git and rebuilt from `results/`.
 
 ## Voice and style
 Short plain sentences. First person plural ("we") for method, passive allowed in results. American spelling is not enforced yet; the proposal uses British spelling (tumour, oedema). Keep one choice per document. This is pending the supervisor's preference.

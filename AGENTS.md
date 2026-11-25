@@ -4,8 +4,8 @@ Master's thesis (NUST MISIS, 09.04.01 Data Science; student Anit Hussain, superv
 
 ## Stack
 
-- **Language / runtime**: Python 3 with PyTorch and MONAI (versions pinned when the environment is created in milestone 2)
-- **Environment**: uv with a committed lockfile (planned; not created yet)
+- **Language / runtime**: Python 3.12 with PyTorch and MONAI (proposed in ADR 0001; versions pinned when the environment is created in milestone 2)
+- **Environment**: uv with a committed `uv.lock` (planned; not created yet). The repo is on NTFS, so the venv lives outside it: set `UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-thesis` and `UV_LINK_MODE=copy` before any `uv` command (ADR 0001, proposed)
 - **Writing**: LaTeX, XeLaTeX with Times New Roman, biblatex + biber, citations in `writing/refs.bib`
 - **Web demo (later)**: FastAPI backend and React frontend in `app/`, with its own nested AGENTS.md once it exists
 - **Hardware**: Dell Precision 5550, Quadro T2000 Max-Q, 4 GB VRAM, Linux. Everything must fit this unless an ADR says otherwise.
@@ -13,6 +13,10 @@ Master's thesis (NUST MISIS, 09.04.01 Data Science; student Anit Hussain, superv
 ## Build approach
 
 Tracer Bullet: one thin thread through every layer, working end to end, then thicken it (see `docs/scope/thesis/scope.md`).
+
+## Pipeline
+
+The research pipeline has stages S0 to S10: audit, split, preprocess, train, single-pass and TTA inference, segmentation metrics, error detection, calibration, cost, statistics and tables, demo export. Each stage's input, output path, folder and research question are in `docs/architecture/system-overview.md`. The planned experiment folders are in `experiments/AGENTS.md`.
 
 ## Commands
 
@@ -31,8 +35,11 @@ Specs live in `docs/specs/thesis/NNNN-title/` (`index.md` is the build spec, `ve
 - **Medical data.** No MRI volumes, masks, or derived patient images in git. No public demo of BraTS images until the data-use terms are confirmed in `data/DATA.md`.
 - **Never invent citations.** Cite a source only if a note exists in `docs/literature/` and the entry is in `writing/refs.bib`. If unsure write `[CITE?]`. All current `refs.bib` entries are **unverified** until marked verified in `docs/literature/index.md`.
 - **Never fabricate or round up results.** If a run did not happen or failed, say so.
-- **No data leakage.** Splits are fixed by code (patient level) and checked by a test.
-- **The evaluation protocol is fixed before test results are seen** (proposal Table 2). Thresholds are chosen on validation data only.
+- **No data leakage.** Splits are fixed by code and checked by a test. Group cases by patient ID from the audit (`BraTS-GLI-<patient>-<timepoint>`; some patients have several timepoints). Never split by case, slice or patch.
+- **Labels and channel order come from the audit.** One explicit mapping in `experiments/common/data.py`, checked by a test. Never assume BraTS 2023 IDs or modality order match other BraTS years.
+- **The evaluation protocol is fixed before test results are seen** (proposal Table 2). Thresholds, the neighbourhood radius and model selection use validation data only. The frozen protocol is tagged in git before the test set is run.
+- **Fair comparison.** TTA and the single-pass baseline use the same checkpoint, patients, metrics and seeds. Claim a benefit only if a paired test supports it.
+- **Separate theses.** A sibling thesis in the same lab shares the supervisor, dataset and hardware. No code, results or checkpoints move between the two repos without an ADR and an acknowledgement in the thesis.
 - **No new infrastructure, framework, dataset or paid service without an ADR first.** Propose, do not install.
 - **A new experiment is a new folder** under `experiments/`. Experiments share code only through `experiments/common/`.
 - **Every experiment ships a check** (shapes, determinism with the same seed, no leakage, a metric on a toy case with a known answer).
@@ -58,11 +65,13 @@ Specs live in `docs/specs/thesis/NNNN-title/` (`index.md` is the build spec, `ve
 - branch prefix: `feat/` (also `exp/`, `write/`, `fix/`, `docs/`, `chore/`)
 - commit: per milestone, Conventional Commits (see CONTRIBUTING.md)
 - The human pushes and opens pull requests. The AI prints the commands and a paste-ready PR summary and does not run them.
+- **No pull request for small changes.** Small means docs only, tracker or scope ticks, typo and wording fixes (no code in `experiments/`, no tests, no thesis chapter, no ADR). Commit them straight on `main` and print only `git push`. Open a branch and PR for a milestone: code, experiments, tests, specs, ADRs, chapters, CI.
 
 ## Tooling
 
 - **Installed**: XeLaTeX, latexmk, biber. A pre-commit hook in `.githooks/` blocks secrets, MRI data and large files (enable with `git config core.hooksPath .githooks`; already set in this clone).
-- **Planned**: ruff, pytest. CI in `.github/workflows/ci.yml` builds the proposal PDF and runs lint and tests when they exist.
+- **Planned**: uv, ruff, pytest (ADR 0001, proposed).
+- **CI** (`.github/workflows/ci.yml`), three jobs: `repo-safety` (blocks MRI, weights, secrets, files over 5 MB), `writing-pdf` (builds the proposal), `python` (`uv sync --frozen`, ruff, fast tests; starts once `pyproject.toml` and `uv.lock` are committed).
 - Testing convention: pytest, fast tests in `tests/`, slow tests marked and run by the human.
 
 ## Agent skills
@@ -77,3 +86,5 @@ Workflow skills live in `.claude/skills/` (nine: scope, audit, architect, develo
 - [context/progress-tracker.md](context/progress-tracker.md) (done, in progress, next)
 - [context/project-draft.md](context/project-draft.md) (the original long draft proposal, kept for reference)
 - [data/DATA.md](data/DATA.md) (datasets: source, licence, hash)
+- [docs/architecture/system-overview.md](docs/architecture/system-overview.md) (research pipeline S0 to S10, threats to validity)
+- [docs/architecture/decisions/](docs/architecture/decisions/) (ADRs: 0001 environment, 0002 compute; both proposed)
