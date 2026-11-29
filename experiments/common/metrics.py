@@ -11,16 +11,21 @@ import numpy as np
 import torch
 from monai.metrics import compute_hausdorff_distance
 
-# The HD95 penalty in mm. None until the human runs the audit: then it is set to the value
-# summarize.py prints ("HD95 empty penalty"), i.e. image_diagonal_mm(original shape, spacing).
-# Never fill it from memory or from the sibling thesis.
-HD95_EMPTY_MM = None
+# The one grid of all 1251 labelled cases in OUR audit (results/0000-data-audit/summary.md,
+# run by the human 2026-11-29): every case 240x240x155 at 1x1x1 mm. A new dataset or grid means a
+# new audit and a new value here, never a copied one.
+AUDIT_SHAPE = (240, 240, 155)
+AUDIT_SPACING_MM = (1.0, 1.0, 1.0)
 
 
 def image_diagonal_mm(shape, spacing):
     """Diagonal of the full (uncropped) image grid in mm: sqrt(sum((n_i * s_i)^2))."""
     return math.sqrt(sum((float(n) * float(s)) ** 2
                          for n, s in zip(shape, spacing, strict=True)))
+
+
+# HD95 penalty for exactly one empty mask: 373.129... mm (summarize.py printed 373.13 mm)
+HD95_EMPTY_MM = image_diagonal_mm(AUDIT_SHAPE, AUDIT_SPACING_MM)
 
 
 def region_metrics(pred, gt, spacing, empty_hd95_mm=None, with_hd95=True):

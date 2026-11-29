@@ -1,9 +1,16 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 4 code done on `feat/port-data-layer` (spec 0002); waiting for the human's audit run (part B), then the split
+**Current phase:** Step 4 done on `feat/port-data-layer` (spec 0002, code + audit + split); next: /check review in a fresh session, /document pr, push and PR, then Step 5
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 4 part B: audit and split (2026-11-29, branch `feat/port-data-layer`)
+- Audit run by the human: 1,251 cases, 1,133 patients (118 with two timepoints), one grid 240x240x155 at 1 mm, LPS, labels only {0,1,2,3}, ET empty 33, TC empty 6, WT empty 0, 10 cases with negative intensities (kept). Numbers in `data/DATA.md`.
+- `HD95_EMPTY_MM` = 373.13 mm, the diagonal of our audit grid (`common/metrics.py`, constants `AUDIT_SHAPE`, `AUDIT_SPACING_MM`).
+- Split made and checked by the AI (fast script): 797 / 168 / 168 patients, 886 / 184 / 181 cases; regenerated copy matches. `data/splits/splits.csv` committed.
+- Gates: ruff all passed; pytest 99 passed, 0 skipped, 3 deselected.
+- AI defaults, human may override: (1) the AI ran make_splits/check_splits itself (fast, no test result); (2) no case dropped for negative values or the low T1n vs T2f mask Dice (min 0.664).
+
 ### Step 4: data layer port, code part (2026-11-29, branch `feat/port-data-layer`, spec `docs/specs/thesis/0002-port-data-layer/`)
 - Ported from qarar-research 62caa5e: `common/` data, metrics, model, seed, runlog, stats, cache; `0000-data-audit` (audit, check_audit, summarize); `0001-splits` (make_splits, check_splits); tests adapted. Exact change table in the spec. Acknowledgement owed in Step 8.
 - Our names: T1n, T1c, T2w, T2f; `case_id`, `patient_id`, `split`. Sibling numbers removed (373.13 mm, 1251 cases, FLAIR flag 0.9).
@@ -76,7 +83,8 @@
 - Nothing.
 
 ## Next
-- **Human, Step 4 part B** (commands in `docs/specs/thesis/0002-port-data-layer/verify.md`): run `audit.py` (10 to 25 min) and `summarize.py`, paste the `## train` section; then the AI fills `data/DATA.md` and `HD95_EMPTY_MM`; then run `make_splits.py` and `check_splits.py`, the AI commits `data/splits/splits.csv`, and the PR is opened.
+- **Human, close Step 4**: `/check review` in a fresh session on `feat/port-data-layer`, then `/document pr`, then push and open the PR.
+- Step 5 tracer bullet (ports `training.py` stripped; `RunRecord` uses `extra_keys=`).
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
 - Human or a later chat: open the official BraTS 2023 evaluation code and look for an empty-mask HD95 rule (record only; the protocol stays frozen).

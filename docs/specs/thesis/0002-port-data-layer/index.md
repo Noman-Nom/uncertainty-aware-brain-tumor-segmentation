@@ -1,6 +1,6 @@
 # 0002. Port the data layer from qarar-research: build spec
 
-**Status**: built 2026-11-29 (kickoff Step 4, branch `feat/port-data-layer`). Code and fast tests are done. The full audit, the split file and the numbers in `data/DATA.md` wait for the human's audit run (part B below).
+**Status**: built 2026-11-29 (kickoff Step 4, branch `feat/port-data-layer`). Code and fast tests are done. Part B is done too (same day): the human ran the audit, then the AI set the HD95 penalty, filled `data/DATA.md`, and made and checked the split.
 **Answers**: prerequisites for every RQ. These are the pipeline stages S0 (audit), S1 (split) and S2 (preprocess) in `docs/architecture/system-overview.md`, plus the shared metric, statistics and run-record code used by S5 to S9.
 
 ## Goal
@@ -51,6 +51,8 @@ Reuse the sibling's tested data code instead of writing it again. Adapt it to ou
 2. The AI fills `data/DATA.md` from that output: case count, patient count, timepoints, grid, label sets, empty ET count and problems.
 3. The AI sets `HD95_EMPTY_MM` in `common/metrics.py` to the printed value and changes `test_penalty_is_unset_until_the_audit` to check that value against `image_diagonal_mm`.
 4. The human runs `make_splits.py`, then `check_splits.py`. The AI commits `data/splits/splits.csv`. Then `test_committed_split_has_no_leakage` stops skipping.
+   Done differently (AI default, human may override): the AI ran `make_splits.py` and `check_splits.py` itself, because they are fast (they read only `cases.csv`) and touch no test result.
+5. Data note (AI default, human may override): **the 0.664 T1n vs T2f brain-mask Dice minimum** and the 10 cases with negative values are recorded in `DATA.md`. No case is dropped or flagged in the split, and there is no FLAIR flag column.
 
 ## Acceptance criteria
 - **AC-1 Audit**: `check_audit.py` passes on the toy case and on 3 real cases. The audit runs on the full folder and writes `cases.csv` (human).

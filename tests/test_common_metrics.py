@@ -23,11 +23,15 @@ def test_image_diagonal_toy():
     assert image_diagonal_mm((3, 2, 6), (1, 2, 2)) == pytest.approx(13.0)
 
 
-def test_penalty_is_unset_until_the_audit():
-    assert metrics.HD95_EMPTY_MM is None
+# covers: AC-4. The penalty comes from our audit's one grid (240x240x155 at 1 mm).
+def test_penalty_is_the_diagonal_of_the_audit_grid():
+    assert metrics.AUDIT_SHAPE == (240, 240, 155) and metrics.AUDIT_SPACING_MM == (1, 1, 1)
+    assert metrics.HD95_EMPTY_MM == math.sqrt(240**2 + 240**2 + 155**2)
+    assert round(metrics.HD95_EMPTY_MM, 2) == 373.13
 
 
-def test_one_empty_without_a_penalty_raises():
+def test_one_empty_without_a_penalty_raises(monkeypatch):
+    monkeypatch.setattr(metrics, "HD95_EMPTY_MM", None)
     with pytest.raises(ValueError, match="HD95 penalty"):
         region_metrics(vol(), vol((1, 1, 1)), SP)
 

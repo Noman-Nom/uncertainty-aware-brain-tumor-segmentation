@@ -1,6 +1,6 @@
 # What's built
 
-**Last updated:** 2026-11-29, Step 4 data layer port (code part)
+**Last updated:** 2026-11-29, Step 4 data layer port (code, audit, split)
 **Last full check:** the proposal builds with `latexmk -xelatex` to 7 pages. Fast gates pass: `ruff check .`, `pytest -q` (2 passed, 3 slow deselected); slow env tests 3 passed (human). pytest 11 passed after the Step 3 port. Citations verified (Step 3, `docs/literature/index.md`). Not run: CI, any experiment.
 
 | # | Feature | Status | What it gives you |
@@ -10,7 +10,7 @@
 | A3 | Workflow port | done (docs only) | Four tool skills, ADR 0003 accepted, method guide, kickoff prompt `docs/setup/kickoff-prompt.md`, sibling lessons in `experiments/AGENTS.md` |
 | C | Python environment | done, all tests pass | uv env from `uv.lock`, ruff and pytest config, `tests/test_env_smoke.py` |
 | D | Literature map | done | `experiments/0006-literature/fetch_papers.py` (OpenAlex, logged), 19 refs checked, 4 added, notes in `docs/literature/review-notes.md`, revised gap |
-| E | Data layer (S0, S1, S2 code) | code and fast tests done; audit and split not run | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
+| E | Data layer (S0, S1, S2 code) | done: audit run, split committed, 99 tests pass | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
 | B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup
@@ -30,4 +30,4 @@ Search: `uv run python experiments/0006-literature/fetch_papers.py search "<quer
 ## E. Data layer (spec 0002, ported from qarar-research 62caa5e)
 Audit (human, slow): `uv run python experiments/0000-data-audit/audit.py && uv run python experiments/0000-data-audit/summarize.py`. Split (human, after the audit): `uv run python experiments/0001-splits/make_splits.py && uv run python experiments/0001-splits/check_splits.py`.
 Fast gates 2026-11-29: ruff all passed; pytest 98 passed, 1 skipped (`test_committed_split_has_no_leakage`, waits for `splits.csv`), 3 slow deselected; `check_audit.py` OK on the toy case and 3 real cases.
-Not yet: the full audit, `data/splits/splits.csv`, `HD95_EMPTY_MM` (None, raises until set), DATA.md numbers, `training.py` (Step 5), `uncertainty.py` (Step 5).
+Part B 2026-11-29: audit 1,251 cases / 1,133 patients, one grid 240x240x155 at 1 mm; `HD95_EMPTY_MM` 373.13 mm; `data/splits/splits.csv` 797 / 168 / 168 patients; pytest 99 passed, 0 skipped. Not yet: `training.py`, `uncertainty.py` (Step 5), `data/manifest.csv` with sha256.
