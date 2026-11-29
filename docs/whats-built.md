@@ -12,6 +12,7 @@
 | D | Literature map | done | `experiments/0006-literature/fetch_papers.py` (OpenAlex, logged), 19 refs checked, 4 added, notes in `docs/literature/review-notes.md`, revised gap |
 | E | Data layer (S0, S1, S2 code) | done: audit run, split committed, 99 tests pass | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
 | F | Tracer bullet (S0 to S9, tiny) | built, verified, tested, reviewed; GPU rerun after fixes passed, exactly equal | `experiments/0002-tracer-bullet/` (run, check, table), `common/` training, uncertainty, error detection; spec 0003 (In Progress) |
+| G | Baseline (S3, RQ1) | designed: spec 0004 Proposed, no code yet | spec `docs/specs/thesis/0004-baseline/` (21 ACs, 3 milestones); code folder `experiments/0003-baseline/` planned |
 | B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup
@@ -36,3 +37,6 @@ Part B 2026-11-29: audit 1,251 cases / 1,133 patients, one grid 240x240x155 at 1
 ## F. Tracer bullet (spec 0003)
 Run (slow, the human, laptop GPU, twice): `uv run python experiments/0002-tracer-bullet/run_tracer.py --run-name gpu-a` and `--run-name gpu-b`. Check: `uv run python experiments/0002-tracer-bullet/check_tracer.py results/0002-tracer-bullet/gpu-a --compare results/0002-tracer-bullet/gpu-b`. Table: `uv run python experiments/0002-tracer-bullet/make_table.py results/0002-tracer-bullet/gpu-a`, then `cd writing/tracer && latexmk -xelatex tracer.tex`.
 Outputs in `results/0002-tracer-bullet/<run>/`: `run.json`, `config.toml`, `train_log.csv`, `last.pt`, `metrics.csv` (case x mode x region: Dice, HD95, AUROC), `cost.csv`, `maps/<case>.npz`. Fast tests: `test_common_uncertainty.py`, `test_common_training.py`, `test_tracer.py`, plus error detection tests in `test_common_metrics.py`. GPU runs 2026-11-29 (human): gpu-a and gpu-b OK in 66 s and 60 s, exactly equal, peak reserved 54 MiB, 0 skipped steps, PDF built.
+
+## G. Baseline (spec 0004)
+Designed 2026-11-29, not built. Spec `docs/specs/thesis/0004-baseline/` (`index.md`, `rationale.md`, `verify.md`). Model: MONAI UNet 16 to 256 channels, 2 residual units, instance norm, 4,810,074 parameters. Patch (64, 96, 128), precision (fp16 or float32) and gradient clip come from a laptop memory test by a rule fixed in the spec; training length from a Kaggle pilot by a second rule (whole session in 11 hours). Planned scripts: `preprocess.py`, `memory_test.py`, `train.py`, `evaluate.py`, `make_table.py`, `check_baseline.py`, `KAGGLE.md`. Kaggle runs wait on three gates: BraTS terms, private repo clone, shared quota.

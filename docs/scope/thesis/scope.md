@@ -16,7 +16,7 @@ Train a compact 3D U-Net on BraTS 2023 GLI and test whether TTA uncertainty find
 | 3  | Dataset audit and download notes      | Slice 2    | planned     |
 | 4  | Patient-level split and leakage test  | Slice 2    | planned     |
 | 5  | Preprocessing and exploration         | Slice 2    | planned     |
-| 6  | Compact 3D U-Net baseline (GPU memory test, training) | Slice 3 | planned |
+| 6  | Compact 3D U-Net baseline (GPU memory test, training) | Slice 3 | in-progress |
 | 7  | TTA uncertainty and confidence baseline (GA) | Slice 3 | planned |
 | 8  | Error-detection evaluation and statistics (GA) | Slice 3 | planned |
 
@@ -51,6 +51,21 @@ Proves the question is worth asking and that one tiny pipeline runs end to end.
 - [x] Test it: `/test tracer bullet`
 - [x] Review it (fresh model): `/check review`
 - [ ] Document it: `/document tracer bullet`
+
+## Slice 3: Baseline and uncertainty
+Answers RQ1, then gives Step 7 the one checkpoint that single pass and TTA share.
+
+### 6. Compact 3D U-Net baseline (GPU memory test, training) · Beta · in-progress
+**Done when:** a full run on the train split passes `check_baseline.py`, its patch, precision, clip and length come from the rules fixed in spec 0004 (laptop memory test, then a Kaggle pilot), and the validation table for WT, TC and ET (Dice, HD95, patient bootstrap CI) is built by `make_table.py`. The test split is never read.
+**Spec:** [0004](../../specs/thesis/0004-baseline/index.md) · code in `experiments/0003-baseline/`, `experiments/common/` (training, model)
+
+- [x] Design it (spec): `/architect baseline`
+- [ ] Build it: `/develop baseline`
+  - [ ] Milestone 1: `Trainer` with no tracer drift, inference precision key, cache script, memory test and its rule; your laptop memory test run (AC-1 to AC-7)
+  - [ ] Milestone 2: `train.py` with validation, selection, resume and failure handling; evaluate, table, check; your quick GPU run (AC-8 to AC-19)
+  - [ ] Milestone 3: `KAGGLE.md` from measured numbers, Kaggle pilot, length rule, full run, once the three gates are open (AC-10, AC-20, AC-21)
+- [ ] Verify it: `/check verify baseline`
+- [ ] Test it: `/test baseline`
 
 Later slices are filled in by `/scope` when they start.
 

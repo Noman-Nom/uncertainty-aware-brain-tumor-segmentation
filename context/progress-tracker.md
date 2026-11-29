@@ -1,9 +1,17 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 5 tracer bullet merged (PR #5, `c9df80d`; all branch commits on `main`); next: Step 6 baseline in a new chat
+**Current phase:** Step 6 baseline designed (spec 0004 on `main`); next: `/develop baseline` milestone 1 in a new chat
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 6 design: baseline spec (2026-11-29, on `main`, spec `docs/specs/thesis/0004-baseline/`)
+- `/architect baseline` wrote `index.md` (21 ACs in 3 milestones, build plan, data model, value sourcing), `rationale.md` (3 options, 22 AI defaults) and `verify.md`. Status Proposed; scope row 6 now in-progress with the spec link and 3 milestones.
+- Design: MONAI UNet (16, 32, 64, 128, 256), 2 residual units, instance norm (MONAI default, checked), 4,810,074 parameters (width 24 would be 10,816,514). 886 train cases (both timepoints); selection on 168 val patients (timepoint 000); table over all 184 val cases averaged per patient. AdamW 1e-3, warm up `iterations // 50`, cosine to 0, Dice + BCE, 10 val points, `best.pt` by mean WT/TC/ET Dice, `last.pt` every 1,000 iterations, resume, fail loud on a non finite loss.
+- Rules fixed before measurement: patch and precision (AC-6: the largest of 64, 96, 128 that fits 3,500 MiB for training and fp32 inference and is stable in fp16, else fp32); clip `ceil(2 x p95 norm)`; length (AC-10: the largest multiple of 5,000 in 20,000 to 50,000 whose whole Kaggle session fits 11 hours, from a Kaggle `--timing-only` pilot). The laptop memory test also measures single pass and 8 flip TTA memory and time in fp32 and fp16 for Step 7 (RQ5).
+- Cross check by another model (Sonnet): 27 items, 26 applied, 1 wrong (`tests/test_common_model.py` exists). Main fixes: NaN sensitivity and precision allowed; the gradient norm is always unscaled; inference is gated in fp32 after the training state is freed; train cases must all be `train` and selection cases `val`, with disjoint patients; the budget counts the whole session; `memory_test.laptop.json` committed as the one authority; SIGTERM; quick run values pinned.
+- Not run: no code, no tests (spec only). ADR 0002 pilot timing still empty (milestone 1).
+- AI defaults, human may override: all 22 rows in `rationale.md` "AI defaults", including (1) spec only in this chat, with the build in later chats (one milestone per chat; advisor agreed); (2) no questions asked; (3) width 16; (4) fp16 preferred at a smaller patch over fp32 at a larger one; (5) RQ1 inference in fp32; (6) spec accepted on your behalf (status stays Proposed).
+- Blockers recorded in the spec (to confirm by you): BraTS terms and the sibling tar; private repo on Kaggle (a read only token in Kaggle Secrets, or a public repo); the shared weekly quota.
 ### Step 5 GPU rerun after the review fixes (2026-11-29, the human, commit e3d8271, clean tree)
 - gpu-c and gpu-d: both OK (59 s); `--compare` PASS, exactly equal on every column including the new shared zone ones; peak reserved 54 MiB, 0 skipped steps, no warnings.
 - Inference peak memory 115.3 and 123.4 MiB per case (was 116.5 and 124.6 before the optimiser was freed; the tiny model's optimiser state is small). TTA 10.3 and 9.3 s vs single 0.92 and 0.99 s.
@@ -137,7 +145,8 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Step 6 baseline (new chat): GPU memory test on the laptop first, then the Kaggle plan (Kaggle blocked until the BraTS terms are confirmed in `data/DATA.md`).
+- Step 6 milestone 1 (new chat, branch `feat/baseline`): `/develop baseline` builds the `Trainer`, the cache script and the memory test (spec 0004 AC-1 to AC-7); then you run `preprocess.py --splits train --limit 16` and `memory_test.py` on the laptop.
+- Human: choose how Kaggle clones the private repo (read only token in Kaggle Secrets, recommended, or a public repo).
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
