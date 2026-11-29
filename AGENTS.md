@@ -48,6 +48,8 @@ Specs live in `docs/specs/thesis/NNNN-title/` (`index.md` is the build spec, `ve
 
 ## Working rules for the AI
 
+- **Start of every chat.** Read `context/progress-tracker.md` and `docs/setup/kickoff-prompt.md`, run `git status` and `git log --oneline -3`, and report the branch, the last commit and the next step. If the human names a step ("Step 2"), do that step from the kickoff prompt.
+- **Worked examples.** The sibling repo `/media/noman/E0948A169489EF7A/qarar-research` shows the full workflow done end to end: specs in `docs/specs/thesis/0001-tracer-bullet/` to `0006-multi-seed-confirmation/` (each with `index.md`, `verify.md`, `rationale.md`), reviews in `docs/reviews/`, runbooks `experiments/*/KAGGLE.md`, the literature record `docs/literature/review-notes.md` and `test-gate.md`. Read them for format and rigour only. Never copy their numbers, decisions or results here, and never edit that repo.
 - **Never poll a long command.** Do not run a full training or long test suite and wait. Run fast gates only. For anything slow, print the command and ask the human to run it and paste the last two lines.
 - **Read narrowly.** Prefer `grep`, `sed -n` and `tail`. Never print a log longer than about 20 lines.
 - **One milestone per chat.** Finish, report, stop.
