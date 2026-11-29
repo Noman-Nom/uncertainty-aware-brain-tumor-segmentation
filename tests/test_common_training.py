@@ -91,3 +91,40 @@ def test_save_checkpoint_round_trips(tmp_path):
     assert state["iteration"] == 3 and set(state) == {"model", "optimiser", "scaler",
                                                       "iteration"}
     assert not (tmp_path / "last.pt.tmp").exists()
+
+
+class HalvingScaler:
+    """A stand in GradScaler that is enabled and skips every second step, as a real scaler does
+    on inf gradients: it halves its scale and does not step the optimiser."""
+
+    def __init__(self, device, enabled=True):
+        self.s, self.calls = 1024.0, 0
+
+    def is_enabled(self):
+        return True
+
+    def scale(self, loss):
+        return loss
+
+    def get_scale(self):
+        return self.s
+
+    def step(self, opt):
+        self.calls += 1
+        if self.calls % 2:
+            opt.step()
+
+    def update(self):
+        if not self.calls % 2:
+            self.s /= 2
+
+    def state_dict(self):
+        return {"scale": self.s}
+
+
+def test_skipped_steps_are_counted_when_the_scaler_skips(tmp_path, monkeypatch):
+    """covers: AC-11 (review minor 5): the CUDA only branch, with a stand in scaler"""
+    monkeypatch.setattr(torch.amp, "GradScaler", HalvingScaler)
+    cfg = {**CFG, "train": {**CFG["train"], "iterations": 4}}
+    out = train_loop(build_model(cfg), batches(), cfg, CPU, tmp_path / "log.csv")
+    assert out["skipped_steps"] == 2

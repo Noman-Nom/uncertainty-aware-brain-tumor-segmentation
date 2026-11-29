@@ -275,7 +275,8 @@ def test_table_counts_the_two_empty_rules_apart_and_dashes_undefined_means():
         for region, ge, pe in (("WT", False, False), ("TC", True, False), ("ET", True, True)):
             rows.append({"case_id": "c", "patient_id": "p", "mode": mode, "region": region,
                          "dice": 0.5, "gt_empty": ge, "pred_empty": pe,
-                         "auroc": float("nan"), "auroc_undefined": True})
+                         "auroc": float("nan"), "auroc_undefined": True,
+                         "auroc_shared": float("nan"), "auroc_shared_undefined": True})
     cost = pd.DataFrame([{"mode": m, "wall_s": 1.0, "peak_alloc_mib": float("nan")}
                          for m in ("single", "tta")])
     s = make_table.summarise(pd.DataFrame(rows), cost)
@@ -284,7 +285,8 @@ def test_table_counts_the_two_empty_rules_apart_and_dashes_undefined_means():
     paired = make_table.paired_wt(pd.DataFrame(rows), 100, 0)
     tex = make_table.render(s, paired, 1)
     assert "-- (1 undefined)" in tex  # every AUROC undefined: a dash, not NaN
-    assert "Peak GPU memory (MiB) & -- & --" in tex  # CPU: no memory number
+    assert "Peak GPU memory (MiB) & n/a & n/a" in tex  # CPU: not measured, AC-9 says n/a
+    assert "Error AUROC WT, shared zone & -- (1 undefined)" in tex
     assert "$n = 0$" in tex and "nan" not in tex.lower()
 
 
@@ -295,3 +297,47 @@ def test_cpu_timing_reports_no_memory():
     import torch
     out, sec, peak = run_tracer.timed(lambda: 42, torch.device("cpu"))
     assert out == 42 and sec >= 0 and math.isnan(peak)
+
+
+# ---- review fixes (docs/reviews/2026-11-29-feat-tracer-bullet.md) ----
+
+def test_shared_zone_is_one_voxel_set_for_both_modes(world):
+    """covers: AC-7 (review minor 1)"""
+    m = pd.read_csv(world["out"] / "a" / "metrics.csv", dtype={"case_id": str})
+    per_case = m.groupby("case_id")["n_neigh_shared"].nunique()
+    assert (per_case == 1).all()
+    # the shared zone contains each mode's own zone
+    assert (m["n_neigh_shared"] >= m["n_neigh"]).all()
+    assert m["auroc_shared"].between(0, 1).all() or m["auroc_shared_undefined"].any()
+
+
+def test_check_flags_a_shared_zone_that_differs_between_modes(world, tmp_path):
+    """covers: AC-13 (review minor 1)"""
+    d = _copy_run(world, tmp_path)
+    m = pd.read_csv(d / "metrics.csv", dtype={"case_id": str, "patient_id": str})
+    m.loc[0, "n_neigh_shared"] += 1
+    m.to_csv(d / "metrics.csv", index=False)
+    problems = check_tracer.check_run(d, world["splits"], structure_only=True)
+    assert "n_neigh_shared differs between modes of one case" in problems
+
+
+def test_a_setup_error_still_leaves_a_failed_run_json(world, monkeypatch):
+    """covers: AC-11 (review minor 3)"""
+    def broken():
+        raise OSError("git is gone")
+
+    monkeypatch.setattr(run_tracer, "git_info", broken)
+    assert world["run"]("setup-error") == 1
+    rec = json.loads((world["out"] / "setup-error" / "run.json").read_text())
+    assert rec["status"] == "failed" and rec["reason"] == "OSError: git is gone"
+    assert rec["determinism"] is not None
+
+
+@pytest.mark.parametrize("key, value", [("git_commit", "deadbeef"), ("seed", 1),
+                                        ("val_cases", list(reversed(VAL)))])
+def test_compare_fails_when_the_runs_differ_in_provenance(world, tmp_path, key, value):
+    """covers: AC-12 (review minor 4)"""
+    d = _copy_run(world, tmp_path, "b")
+    _edit_run_json(d, **{key: value})
+    problems, _ = check_tracer.compare_runs(world["out"] / "a", d)
+    assert f"{key} differs" in problems

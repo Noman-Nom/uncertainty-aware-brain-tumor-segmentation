@@ -24,7 +24,9 @@ from run_tracer import COST_COLUMNS, METRIC_COLUMNS, MODES  # noqa: E402
 PEAK_RESERVED_LIMIT_MIB = 3500
 KEY = ["case_id", "mode", "region"]
 # --compare tolerances on GPU (absolute); every other numeric column is printed, not gated
-TOL = {"loss": 1e-4, "dice": 1e-3, "auroc": 1e-3}
+TOL = {"loss": 1e-4, "dice": 1e-3, "auroc": 1e-3, "auroc_shared": 1e-3}
+# run.json keys two same seed runs must share (review 2026-11-29)
+SAME_KEYS = ("config_hash", "seed", "git_commit", "n_train", "n_val", "train_cases", "val_cases")
 
 
 def _bool(s):
@@ -77,12 +79,15 @@ def check_run(run_dir, splits_csv, structure_only=False):
         p.append("metrics.csv cases differ from the val cases")
     if m["dice"].isna().any() or m["hd95_mm"].isna().any():
         p.append("a Dice or HD95 value is NaN")
-    undefined = _bool(m["auroc_undefined"])
-    bad = m["auroc"].notna() & ~m["auroc"].between(0, 1)
-    if bad.any():
-        p.append(f"{int(bad.sum())} AUROC values outside [0, 1]")
-    if (m["auroc"].isna() != undefined).any():
-        p.append("auroc_undefined does not match the NaN AUROC rows")
+    for col, flag in (("auroc", "auroc_undefined"), ("auroc_shared", "auroc_shared_undefined")):
+        bad = m[col].notna() & ~m[col].between(0, 1)
+        if bad.any():
+            p.append(f"{int(bad.sum())} {col} values outside [0, 1]")
+        if (m[col].isna() != _bool(m[flag])).any():
+            p.append(f"{flag} does not match the NaN {col} rows")
+    # the shared zone is one voxel set per case, the same for both modes
+    if (m.groupby("case_id")["n_neigh_shared"].nunique() > 1).any():
+        p.append("n_neigh_shared differs between modes of one case")
 
     # AC-8: cost.csv
     c = pd.read_csv(run_dir / "cost.csv", dtype={"case_id": str})
@@ -127,8 +132,9 @@ def compare_runs(run_a, run_b):
     run_a, run_b = Path(run_a), Path(run_b)
     p, diffs = [], {}
     ra, rb = load_run(run_a), load_run(run_b)
-    if ra["config_hash"] != rb["config_hash"]:
-        p.append("config_hash differs")
+    for k in SAME_KEYS:
+        if ra.get(k) != rb.get(k):
+            p.append(f"{k} differs")
     la, lb = (pd.read_csv(r / "train_log.csv") for r in (run_a, run_b))
     if len(la) != len(lb):
         p.append("train_log.csv lengths differ")

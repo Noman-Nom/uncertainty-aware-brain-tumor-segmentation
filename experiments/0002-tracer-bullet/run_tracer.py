@@ -65,7 +65,10 @@ EXTRA_KEYS = (
 METRIC_COLUMNS = (
     "case_id", "patient_id", "mode", "region", "dice", "hd95_mm", "sensitivity", "precision",
     "gt_empty", "pred_empty", "auroc", "n_neigh", "n_err", "auroc_undefined",
+    "auroc_shared", "n_neigh_shared", "n_err_shared", "auroc_shared_undefined",
 )
+SHARED_KEYS = {"auroc": "auroc_shared", "n_neigh": "n_neigh_shared", "n_err": "n_err_shared",
+               "auroc_undefined": "auroc_shared_undefined"}
 COST_COLUMNS = ("case_id", "mode", "n_passes", "wall_s", "peak_alloc_mib")
 MODES = ("single", "tta")
 WT = REGIONS.index("WT")
@@ -126,6 +129,11 @@ def pipeline(cfg, rec, run_dir, data_dir, train_cases, val_cases, device):
     out = train_loop(model, cycle(loader), cfg, device, run_dir / "train_log.csv")
     save_checkpoint(run_dir / "last.pt", model, out["optimiser"], out["scaler"],
                     t["iterations"])
+    # free the optimiser and scaler state, so inference memory measures inference only
+    # (review 2026-11-29)
+    del out["optimiser"], out["scaler"]
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
     w, first, last = loss_window(out["losses"])
     rec.update(loss_window=w, loss_first_mean=first, loss_last_mean=last,
                skipped_steps=out["skipped_steps"],
@@ -145,17 +153,23 @@ def pipeline(cfg, rec, run_dir, data_dir, train_cases, val_cases, device):
             predict_probs(model, image, cfg, device)  # untimed warm up
         p1, s1, m1 = timed(lambda im=image: predict_probs(model, im, cfg, device), device)
         (pt, _var), st, mt = timed(lambda im=image: tta_probs(model, im, cfg, device), device)
+        probs = {"single": p1, "tta": pt}
+        preds = {mode: probs[mode] > inf["threshold"] for mode in MODES}
+        # one zone for both modes: the union of both predicted WTs and the reference WT, so
+        # single and tta are also scored on the same voxels (review 2026-11-29; Step 7 decides)
+        shared = neighbourhood(preds["single"][WT] | preds["tta"][WT], label[WT], radius)
         ent = {}
-        for mode, p, sec, peak, n in (("single", p1, s1, m1, 1),
-                                      ("tta", pt, st, mt, len(FLIP_AXES))):
-            pred = p > inf["threshold"]
-            ent[mode] = binary_entropy(p, eps)
+        for mode, sec, peak, n in (("single", s1, m1, 1), ("tta", st, mt, len(FLIP_AXES))):
+            pred = preds[mode]
+            ent[mode] = binary_entropy(probs[mode], eps)
             neigh = neighbourhood(pred[WT], label[WT], radius)
             for ri, region in enumerate(REGIONS):
                 m = region_metrics(pred[ri], label[ri], pixdim)
                 e = error_detection(pred[ri], label[ri], ent[mode][ri], neigh)
+                es = error_detection(pred[ri], label[ri], ent[mode][ri], shared)
                 rows.append({"case_id": case, "patient_id": patient_of(case), "mode": mode,
-                             "region": region, **{k: m[k] for k in METRIC_COLUMNS[4:10]}, **e})
+                             "region": region, **{k: m[k] for k in METRIC_COLUMNS[4:10]}, **e,
+                             **{SHARED_KEYS[k]: v for k, v in es.items()}})
             cost.append({"case_id": case, "mode": mode, "n_passes": n, "wall_s": sec,
                          "peak_alloc_mib": peak})
         if i == 0:
@@ -165,6 +179,19 @@ def pipeline(cfg, rec, run_dir, data_dir, train_cases, val_cases, device):
             rec.update(map_case=case)
     write_csv(run_dir / "metrics.csv", METRIC_COLUMNS, rows)
     write_csv(run_dir / "cost.csv", COST_COLUMNS, cost)
+
+
+def setup(cfg, rec, run_dir, device_name):
+    """Config copy, device and provenance into run.json. Returns the device."""
+    dump_config(cfg, run_dir / "config.toml")
+    device = pick_device(device_name)
+    commit, dirty = git_info()
+    rec.update(config_hash=config_hash(cfg), git_commit=commit, git_dirty=dirty,
+               device=str(device),
+               gpu=torch.cuda.get_device_name(0) if device.type == "cuda" else None,
+               versions=versions())
+    rec.write()
+    return device
 
 
 def main(argv=None):
@@ -187,15 +214,10 @@ def main(argv=None):
     except FileExistsError:
         print(f"FAIL: {run_dir} exists; pick a new --run-name")
         return 1
-    dump_config(cfg, run_dir / "config.toml")
-    device = pick_device(args.device)
-    commit, dirty = git_info()
+    # run.json exists from here on, so any later error is recorded (review 2026-11-29)
     rec = RunRecord(
-        run_dir, extra_keys=EXTRA_KEYS, run_id=args.run_name, config_hash=config_hash(cfg),
-        git_commit=commit, git_dirty=dirty, seed=r["seed"], data_dir=str(data_dir),
-        device=str(device),
-        gpu=torch.cuda.get_device_name(0) if device.type == "cuda" else None,
-        versions=versions(), n_train=len(train_cases), n_val=len(val_cases),
+        run_dir, extra_keys=EXTRA_KEYS, run_id=args.run_name, seed=r["seed"],
+        data_dir=str(data_dir), n_train=len(train_cases), n_val=len(val_cases),
         train_cases=train_cases, val_cases=val_cases,
         iterations=cfg["train"]["iterations"])
     t0 = time.perf_counter()
@@ -203,6 +225,7 @@ def main(argv=None):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         try:
+            device = setup(cfg, rec, run_dir, args.device)
             pipeline(cfg, rec, run_dir, data_dir, train_cases, val_cases, device)
             status, code = "ok", 0
         except KeyboardInterrupt:
@@ -215,7 +238,11 @@ def main(argv=None):
                 msg = f"{wn.category.__name__}: {wn.message}"
                 if issubclass(wn.category, UserWarning) and msg not in seen:
                     seen.append(msg)
-            rec.update(status=status, reason=reason, determinism=determinism_state(),
+            try:
+                det = determinism_state()
+            except Exception:  # never let the record step hide the real reason
+                det = None
+            rec.update(status=status, reason=reason, determinism=det,
                        determinism_warnings=seen, wall_time_s=time.perf_counter() - t0)
             rec.write()
     print(f"{status.upper()}: {run_dir}" + (f" ({reason})" if reason else ""))

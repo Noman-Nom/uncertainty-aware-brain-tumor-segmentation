@@ -96,7 +96,7 @@ def train_loop(model, batches, cfg, device, log_path, loss_fn=None):
             scale = scaler.get_scale()
             scaler.step(opt)
             scaler.update()
-            if amp and scaler.get_scale() < scale:
+            if scaler.is_enabled() and scaler.get_scale() < scale:
                 skipped += 1  # inf gradients, step skipped by GradScaler; normal, not a failure
             lr = opt.param_groups[0]["lr"]  # the lr applied at this step
             sched.step()

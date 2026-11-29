@@ -24,8 +24,10 @@ NA = "n/a (n < 6)"
 MODE_LABEL = {"single": "Single pass", "tta": "TTA ($T = 8$)"}
 
 
-def fmt(x):
-    return "--" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:.3f}"
+def fmt(x, missing="--"):
+    """3 decimals; `missing` for None or NaN (`--` for an undefined mean, `n/a` for a value
+    that was not measured, such as GPU memory on CPU; AC-9)."""
+    return missing if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:.3f}"
 
 
 def _bool(s):
@@ -44,6 +46,10 @@ def summarise(metrics, cost):
             defined = mr[~_bool(mr["auroc_undefined"])]
             q[f"auroc_{r}"] = float(defined["auroc"].mean()) if len(defined) else math.nan
             q[f"undef_{r}"] = int(len(mr) - len(defined))
+        wt = m[m["region"] == "WT"]
+        shared = wt[~_bool(wt["auroc_shared_undefined"])]
+        q["auroc_shared_WT"] = float(shared["auroc_shared"].mean()) if len(shared) else math.nan
+        q["undef_shared_WT"] = int(len(wt) - len(shared))
         c = cost[cost["mode"] == mode]
         q["wall_s"] = float(c["wall_s"].mean())
         peak = c["peak_alloc_mib"].astype(float)
@@ -89,10 +95,13 @@ def render(summary, paired, n_val):
         cells = [f"{fmt(summary[m][f'auroc_{r}'])} ({summary[m][f'undef_{r}']} undefined)"
                  for m in summary]
         lines.append(f"Error AUROC {r} & " + " & ".join(cells) + r" \\")
+    cells = [f"{fmt(summary[m]['auroc_shared_WT'])} ({summary[m]['undef_shared_WT']} undefined)"
+             for m in summary]
+    lines.append("Error AUROC WT, shared zone & " + " & ".join(cells) + r" \\")
     lines += [
         "Time per case (s) & " + " & ".join(fmt(summary[m]["wall_s"]) for m in summary)
         + r" \\",
-        "Peak GPU memory (MiB) & " + " & ".join(fmt(summary[m]["peak"]) for m in summary)
+        "Peak GPU memory (MiB) & " + " & ".join(fmt(summary[m]["peak"], "n/a") for m in summary)
         + r" \\",
         "Rows with one empty mask & " + " & ".join(str(summary[m]["one_empty"])
                                                     for m in summary) + r" \\",
