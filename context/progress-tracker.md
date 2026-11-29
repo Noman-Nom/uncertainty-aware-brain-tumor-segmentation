@@ -1,9 +1,11 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 milestone 2 done (tasks 7 to 11, quick GPU check PASS; PR #7 stacked on #6); next: you merge PR #6, then PR #7; then milestone 3 in a new chat
+**Current phase:** Step 6 milestones 1 and 2 merged to `main` (PR #6 as 3429c23, PR #7 as 8abb048; every branch commit checked on `main`); next: milestone 3 (`KAGGLE.md`, Kaggle pilot) in a new chat, once its gates are open
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 6 milestones 1 and 2 merged (2026-11-29)
+- PR #6 merged as 3429c23 and PR #7 as 8abb048. `git log origin/main..feat/baseline` and `..feat/baseline-train` are both empty, so every commit reached `main`. Gates on `main`: ruff passed; pytest 251 passed, 3 deselected.
 ### Step 6 milestone 2, task 11: quick GPU check (2026-11-29, the human ran it)
 - `preprocess.py --splits val --limit 8`: 8 val cases added (24 cached), 0.896 s per case. quick run `20261129-200519-5531618c` (commit b1b72f0, laptop T2000): `OK`; 16 train and 4 selection cases, 0 skipped steps, peak reserved 588 MiB, 0.422 s per iteration, loss first 50 mean 1.513 vs last 50 mean 1.003, best score 0.387 at iteration 200, about 100 s. `evaluate.py`: 24 rows, 8 cached val cases (patients 00009 and 00016 with two timepoints); `make_table.py`: 6 patients, 8 cases; `check_baseline.py --structure-only`: PASS. Plumbing numbers, not results.
 - First attempt passed the letter `R` instead of the folder; fixed the instructions, and `evaluate.py` and `check_baseline.py` now print a clean FAIL for a folder with no `run.json` (commit c009f12, test added).
@@ -168,13 +170,11 @@
 - `writing/refs.bib` 19 entries, **all unverified**.
 
 ## In progress
-- Step 6 milestone 1: done; PR #6 waits for your merge.
-- Step 6 milestone 2: done; PR #7 (stacked on #6) waits for your merge after #6.
+- None.
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- You: review and merge PR #6 first (then a chat checks every branch commit reached `main`), then the milestone 2 PR.
 - `/architect baseline: quick run invariants and the orphan best reset` (the AC-14 vs AC-9 wording, and AC-11 after an orphan; see the milestone 2 entry).
 - Then Step 6 milestone 3 (new chat): `KAGGLE.md` and the Kaggle pilot, once the three gates are open.
 - Human: choose how Kaggle clones the private repo (read only token in Kaggle Secrets, recommended, or a public repo).

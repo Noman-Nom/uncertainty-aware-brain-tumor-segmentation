@@ -1,6 +1,6 @@
 # What's built
 
-**Last updated:** 2026-11-29, Step 6 baseline milestone 2 done, quick GPU check PASS (branch `feat/baseline-train`, PR #7 stacked on #6); ruff passed, pytest 251 passed, 3 deselected
+**Last updated:** 2026-11-29, Step 6 baseline milestone 2 done, quick GPU check PASS (merged to `main`: PR #6 3429c23, PR #7 8abb048); ruff passed, pytest 251 passed, 3 deselected
 **Last full check:** the proposal builds with `latexmk -xelatex` to 7 pages. Fast gates pass: `ruff check .`, `pytest -q` (2 passed, 3 slow deselected); slow env tests 3 passed (human). pytest 11 passed after the Step 3 port. Citations verified (Step 3, `docs/literature/index.md`). Not run: CI, any experiment.
 
 | # | Feature | Status | What it gives you |
