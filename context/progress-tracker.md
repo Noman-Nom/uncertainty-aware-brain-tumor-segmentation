@@ -1,9 +1,49 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 5 tracer bullet designed (spec `docs/specs/thesis/0003-tracer-bullet/`, Proposed); next: `/develop tracer bullet` in a new chat, on branch `feat/tracer-bullet`
+**Current phase:** Step 5 tracer bullet complete on PR #5 (review fixes GPU checked); next: the human merges PR #5
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 5 GPU rerun after the review fixes (2026-11-29, the human, commit e3d8271, clean tree)
+- gpu-c and gpu-d: both OK (59 s); `--compare` PASS, exactly equal on every column including the new shared zone ones; peak reserved 54 MiB, 0 skipped steps, no warnings.
+- Inference peak memory 115.3 and 123.4 MiB per case (was 116.5 and 124.6 before the optimiser was freed; the tiny model's optimiser state is small). TTA 10.3 and 9.3 s vs single 0.92 and 0.99 s.
+- Methods note for Step 7 (tracer, n = 2, not a result): with the per mode zone, mean WT AUROC was 0.709 single vs 0.689 TTA; with the shared zone, 0.710 single vs 0.735 TTA. The zone choice flipped which mode looked better, so it must be fixed in the Step 7 analysis spec before any validation comparison is looked at again.
+### Step 5 review fixes (2026-11-29, branch `feat/tracer-bullet`): all 6 minors fixed
+1. Per mode zone: kept (spec, provisional), plus a shared zone per case (union of both predicted WTs and the reference WT): new `metrics.csv` columns `auroc_shared`, `n_neigh_shared`, `n_err_shared`, `auroc_shared_undefined`; a table row; `check_tracer.py` checks the shared zone is one voxel set per case. Step 7 still decides which is primary.
+2. Optimiser and scaler state freed and CUDA cache emptied before inference, so `peak_alloc_mib` is inference only.
+3. `run.json` is written right after the run folder is made; config copy, device, git, versions and GPU name moved inside the protected block; `determinism_state()` in `finally` can no longer hide the reason.
+4. `--compare` also requires the same seed, git commit, case counts and case lists; gates `auroc_shared` at 1e-3.
+5. Skipped steps are counted whenever the scaler is enabled; a fast test with a stand in scaler checks the count (2 of 4).
+6. The table prints `n/a` for memory that was not measured (AC-9).
+- Spec 0003 ACs 7, 8, 9, 11, 12 and the data model amended, each marked "Review fix 2026-11-29". The 5 nits stay open (TTA variance unused, `neighbourhood` in voxels, scheduler warning, no Dice or HD95 range check, `SystemExit`).
+- Gates: ruff passed; pytest 152 passed, 3 deselected.
+- The old GPU runs gpu-a and gpu-b predate the new columns, so `check_tracer.py` would now fail on them. The human reruns two GPU runs (for example gpu-c and gpu-d).
+- AI defaults, human may override: (1) fix 1 adds the shared zone next to the per mode zone, instead of replacing it, so the Step 7 choice stays open; (2) a commit difference fails `--compare` (two determinism runs must be from one commit).
+### Step 5 review (2026-11-29, `/check review` on Sonnet): Approve with nits
+- 0 blockers, 0 major, 6 minor, 5 nits (`docs/reviews/2026-11-29-feat-tracer-bullet.md`). Minors: per mode neighbourhood (already deferred to Step 7); inference peak memory includes optimiser state; setup errors before the `try` leave no run.json; `--compare` does not check seed, commit or case lists; AMP skipped step branch untested; table prints `--` where AC-9 says `n/a` for missing memory. Not fixed yet. Ticked scope `Review it`.
+### Step 5 test (2026-11-29, `/test tracer bullet`): 145 passed
+- Scope was the branch diff (nothing uncommitted; AI default). Extended `tests/test_tracer.py` with 12 gap tests tagged by AC: interrupted (exit 130) and generic failure exits, missing data folder and missing input file (no folder written), failed status, loss signal and the CUDA only memory limit in the full check, NaN handling and config hash in `--compare`, `make_table.py` refusing a failed run, the two empty rule counts, dashes for undefined AUROC and CPU memory, CPU timing.
+- Gates: ruff passed; pytest 145 passed, 3 deselected. Ticked scope `Test it`.
+- Not automated: the CUDA path (GradScaler with AMP, skipped steps, CUDA timing and memory) and the PDF build; both were checked by your GPU runs and `/check verify`.
+### Step 5 verify (2026-11-29, `/check verify tracer bullet`): PASS
+- All 14 ACs met with evidence from the GPU run artifacts and the fast gates (ruff passed, pytest 133 passed). Ticked scope `Verify it` and the steps in `verify.md`.
+- Fragile, for review: the S6 neighbourhood covered about 1.6 million of about 3 million voxels (single) because the tiny model's WT is far too large; TTA timing about 14x.
+### Step 5 GPU runs (2026-11-29, the human, laptop, commit 24fec22, clean tree)
+- `run_tracer.py` gpu-a and gpu-b: both `OK`, Quadro T2000 with Max-Q Design, wall time 66 s and 60 s (limit 600 s).
+- `check_tracer.py gpu-a --compare gpu-b`: PASS, **exactly equal** (every max abs difference 0: loss, Dice, HD95, sensitivity, precision, AUROC, n_neigh, n_err). 0 skipped steps, no determinism warnings, same config hash.
+- Loss signal: first 25 step mean 1.552, last 25 step mean 0.947. Peak reserved GPU memory in training 54 MiB (limit 3500).
+- `make_table.py` wrote `writing/tables/0002-tracer-bullet.tex`; `latexmk -xelatex tracer.tex` built a 1 page PDF (warnings only: no author, rerun for labels). PDF and table are ignored by git.
+- Tracer table (plumbing, not a result, n = 2): Dice WT 0.182 single vs 0.193 TTA; WT error AUROC 0.709 vs 0.689; time per case 0.945 s single vs 13.136 s TTA; peak inference memory 120.5 MiB both.
+- Note for Step 7 (RQ5): TTA took about 14 times the single pass time for 8 passes. The timed call includes CPU flips and the float64 Welford update in `tta_probs`; move these to the GPU (or time only the passes) before any RQ5 number is reported. ADR 0002 pilot timing is NOT filled from this run (tiny model, not the thesis model).
+- Spec 0003 build plan task 9 ticked; scope row 2 `Build it` and all 4 milestones ticked. Feature stays in-progress (Beta: verify, test, review boxes open).
+### Step 5 build: tracer bullet code (2026-11-29, branch `feat/tracer-bullet`, spec 0003)
+- New: `common/uncertainty.py` (8 flip TTA, streamed mean and variance, entropy, confidence gap), `common/training.py` (ported stripped from qarar-research 62caa5e: loop, loss, cycle, loss window, checkpoint, NaN guard; no resume), `common/metrics.py` gained `neighbourhood`, `auroc`, `error_detection`.
+- `experiments/0002-tracer-bullet/`: `config.toml`, `run_tracer.py`, `check_tracer.py` (`--compare`, `--structure-only`), `make_table.py`; `writing/tracer/tracer.tex`; `.gitignore` rule `writing/tracer/*.pdf`.
+- Tests: `test_common_uncertainty.py` (flip back toy test, Welford, entropy), `test_common_training.py`, `test_tracer.py` (synthetic end to end twice on CPU, exact equality; NaN loss, refused folder, test case, missing map, data folder guard); new tests in `test_common_metrics.py`.
+- Gates (AI): `ruff check .` all passed; `pytest -q` 133 passed, 3 deselected. Tracer PDF built once with a synthetic table: 0 LaTeX errors (table and PDF then removed).
+- Observation on a synthetic run (not a result): the S6 neighbourhood of `single` held about 18,500 voxels and that of `tta` about 10,000, because each mode uses its own predicted WT. This makes the Deferred Step 7 question (per mode or shared neighbourhood) concrete.
+- Not run: no real data, no GPU. Build plan task 9 is yours: two GPU runs, check, compare, table, PDF.
+- AI defaults, human may override: (1) built in the same chat as the spec, because you asked; (2) the PR body written with `/document pr` and set through the GitHub REST API (`gh pr edit` failed on a Projects classic deprecation error); (3) warnings recorded in `determinism_warnings` are every distinct `UserWarning`, not only determinism ones; (4) the table shows the counts of undefined AUROC rows next to each mean; (5) all numbers are printed at 3 decimals, memory included.
 ### Step 5 design: tracer bullet spec (2026-11-29, on `main`, spec `docs/specs/thesis/0003-tracer-bullet/`)
 - `/architect tracer bullet` wrote `index.md` (14 ACs, build plan, pinned build details), `rationale.md` (3 options, 20 AI defaults) and `verify.md` (fast and slow checks). Status Proposed; scope row 2 now in-progress with the spec link and 4 build milestones.
 - Design: 3 train + 2 val patients (timepoint 0) via `select_cases`; tiny UNet (8 to 64 channels), 64^3 patches, 150 steps, AMP; single pass and 8 flip TTA from the same weights; entropy map; AUROC per region inside a radius 5 Euclidean neighbourhood; cost per mode; table in `writing/tables/0002-tracer-bullet.tex` and a tracer PDF in `writing/tracer/`. Code folder `experiments/0002-tracer-bullet/`.
@@ -97,7 +137,8 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Step 5 build: `/develop tracer bullet` (spec 0003, branch `feat/tracer-bullet`, PR), then the human runs the two GPU runs in `verify.md`.
+- Human: merge PR #5; then the AI checks every branch commit reached `main`.
+- Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
 - Human or a later chat: open the official BraTS 2023 evaluation code and look for an empty-mask HD95 rule (record only; the protocol stays frozen).

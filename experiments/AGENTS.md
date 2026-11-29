@@ -1,7 +1,7 @@
 # experiments/
 
 ## Overview
-Code for all thesis experiments: data audit, splits, training, uncertainty, evaluation. Built so far: `common/` (except `uncertainty.py` and `training.py`), `0000-data-audit`, `0001-splits` (spec 0002, ported from qarar-research 62caa5e) and `0006-literature`. The pipeline these folders implement is in `docs/architecture/system-overview.md` (stages S0 to S10).
+Code for all thesis experiments: data audit, splits, training, uncertainty, evaluation. Built so far: `common/` (spec 0002, ported from qarar-research 62caa5e; `training.py` ported stripped and `uncertainty.py` new in spec 0003), `0000-data-audit`, `0001-splits`, `0002-tracer-bullet` (spec 0003) and `0006-literature`. The pipeline these folders implement is in `docs/architecture/system-overview.md` (stages S0 to S10).
 
 ## Stack
 Python 3.12, PyTorch, MONAI, NiBabel, NumPy, SciPy, pandas (ADR 0001, installed; versions in `uv.lock`). 4 GB GPU: patch training, batch size 1, mixed precision.
@@ -26,9 +26,9 @@ Folder numbers are build order. Each folder holds its scripts, one config, and a
 - `seed.py` one function that sets all seeds
 - `model.py` the compact 3D U-Net, sliding-window `predict_probs` (probabilities, for TTA) and `predict` (threshold)
 - `cache.py` the float16 preprocessed cache; `check_cache` refuses the test split
-- `training.py` deferred to Step 5 (spec 0002, decision 1)
-- `uncertainty.py` flip TTA (T = 8), entropy, variance, single-pass confidence
-- `metrics.py` Dice, sensitivity, HD95, AUROC/AUPRC, filtered Dice, ECE; empty-mask rules defined once here
+- `training.py` the shared loop: `train_loop` (AdamW, cosine, AMP on CUDA, non finite guard, per row `train_log.csv`), `make_loss`, `cycle`, `loss_window`, `save_checkpoint`; ported stripped from qarar-research 62caa5e (spec 0003); no resume yet (Step 6)
+- `uncertainty.py` flip TTA (`FLIP_AXES`, T = 8, streamed mean and variance), `binary_entropy` (nats), `confidence_gap`
+- `metrics.py` Dice, sensitivity, HD95, `neighbourhood` (Euclidean ball), rank based `auroc`, `error_detection`; empty-mask rules defined once here. AUPRC, filtered Dice, ECE planned for Step 7
 - `stats.py` bootstrap CI, paired Wilcoxon (statistic and p only), Holm, Friedman with Kendall W; effect size and Spearman with CI are planned for Step 7
 - `runlog.py` load config, config hash, git commit, library versions, write `run.json`
 
@@ -36,6 +36,7 @@ Folder numbers are build order. Each folder holds its scripts, one config, and a
 Each experiment documents run, check and (later) regenerate table in its script docstring and here.
 - S0 audit (slow, human): `uv run python experiments/0000-data-audit/audit.py` then `.../summarize.py`. Check (fast): `uv run python experiments/0000-data-audit/check_audit.py [<data dir>]`
 - S1 split (human, after the audit): `uv run python experiments/0001-splits/make_splits.py`. Check: `uv run python experiments/0001-splits/check_splits.py`; reproduce with `--out /tmp/splits.csv` then `check_splits.py --compare /tmp/splits.csv`
+- Tracer (spec 0003; slow, human, twice with the same seed): `uv run python experiments/0002-tracer-bullet/run_tracer.py --run-name gpu-a` (and `gpu-b`). Check: `.../check_tracer.py results/0002-tracer-bullet/gpu-a [--compare results/0002-tracer-bullet/gpu-b]`. Table: `.../make_table.py results/0002-tracer-bullet/gpu-a`, then `cd writing/tracer && latexmk -xelatex tracer.tex` (PDF not committed)
 - Every writer calls `common.data.assert_writable_output` first, so nothing is ever written under `BRATS_DATA_DIR`.
 - `common/metrics.py` `HD95_EMPTY_MM` is set from our audit: 373.13 mm, the diagonal of the 240 x 240 x 155 grid at 1 mm (`data/audit-summary.md`). A new grid needs a new audit.
 

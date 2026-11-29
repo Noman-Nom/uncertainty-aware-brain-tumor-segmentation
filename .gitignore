@@ -69,3 +69,5 @@ build.log
 Thumbs.db
 .idea/
 *.swp
+# tracer PDF: built from results/ (spec 0003), never committed
+writing/tracer/*.pdf
