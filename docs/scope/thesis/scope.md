@@ -47,7 +47,7 @@ Proves the question is worth asking and that one tiny pipeline runs end to end.
   - [x] `run_tracer.py` with its synthetic end to end and determinism tests (AC-1 to AC-8, AC-11, AC-12)
   - [x] `make_table.py`, tracer PDF and `check_tracer.py` (AC-9, AC-10, AC-13)
   - [x] Your two GPU runs, compare, table and PDF (AC-2, AC-8, AC-10, AC-12, AC-14)
-- [ ] Verify it: `/check verify tracer bullet`
+- [x] Verify it: `/check verify tracer bullet`
 - [ ] Test it: `/test tracer bullet`
 - [ ] Review it (fresh model): `/check review`
 - [ ] Document it: `/document tracer bullet`

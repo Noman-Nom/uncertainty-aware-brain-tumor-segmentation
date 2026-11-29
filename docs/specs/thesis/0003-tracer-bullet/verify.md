@@ -60,3 +60,22 @@ Each row of the spec's Value sourcing table and the check that exercises its sou
 | caption n | patients with defined WT AUROC in both modes | `test_make_table_writes_a_plumbing_table` |
 
 Not covered by any fast test: GradScaler with AMP enabled, the skipped step count, CUDA timing and memory. Your GPU runs are the first to exercise them.
+
+## Verify run (/check verify, 2026-11-29, on the human's GPU runs gpu-a and gpu-b, commit 24fec22)
+
+Fast
+- [x] Lint: `ruff check .` all passed → AC-14
+- [x] Fast tests: `pytest -q` 133 passed, 3 deselected → AC-14
+- [x] Flip back: the pointwise, identity and no flip back tests, 5 passed → AC-4
+- [x] Entropy, AUROC, neighbourhood, training guard, synthetic end to end, check script: inside the 133 → AC-5, AC-7, AC-2, AC-11, AC-12, AC-13
+- [x] No patient images in git: 0 tracked `.nii/.npz/.npy/.pt/.png/.jpg` files; `writing/figures` unchanged → AC-5
+
+Slow (artifacts read from `results/0002-tracer-bullet/`)
+- [x] 1, 2: both runs `ok` on cuda (Quadro T2000), 66 s and 60 s → AC-2, AC-11, AC-14
+- [x] 3: `check_tracer.py` PASS on gpu-a and gpu-b. Train cases 00000, 00002, 00005 (all `train`), val 00009, 00016 (both `val`); 150 log rows, lr 1e-3 to 1.1e-7; loss 1.552 to 0.947; peak reserved 54 MiB; 12 metric rows, no NaN Dice or HD95; AUROC 0.668 to 0.922, 0 undefined; 4 cost rows, n_passes 1 and 8; map `BraTS-GLI-00009-000.npz` float16 (3, 135, 167, 132) → AC-1, AC-2, AC-5 to AC-8, AC-13
+- [x] 4: `--compare` PASS, every difference 0 → AC-12
+- [x] 5: table written, caption "n = 2 of 2 validation patients. A plumbing check only, not a result.", p and CI `n/a (n < 6)` → AC-9
+- [x] 6: `tracer.pdf` built (1 page, 0 errors in the log), ignored by git (`.gitignore:73`) → AC-10
+- [x] run.json keys exactly `RUN_KEYS` plus the 12 extra keys → AC-11
+
+Fragile, for review: the S6 neighbourhood held about 1.63 million voxels (single) and 1.28 million (TTA) of about 3 million in the cropped volume, because the tiny model's WT is far too large (Dice WT about 0.19). The AUROC is then dominated by easy voxels, the threat already listed in `system-overview.md`. TTA took about 14 times the single pass time (Step 7 timing note).

@@ -4,6 +4,9 @@
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 5 verify (2026-11-29, `/check verify tracer bullet`): PASS
+- All 14 ACs met with evidence from the GPU run artifacts and the fast gates (ruff passed, pytest 133 passed). Ticked scope `Verify it` and the steps in `verify.md`.
+- Fragile, for review: the S6 neighbourhood covered about 1.6 million of about 3 million voxels (single) because the tiny model's WT is far too large; TTA timing about 14x.
 ### Step 5 GPU runs (2026-11-29, the human, laptop, commit 24fec22, clean tree)
 - `run_tracer.py` gpu-a and gpu-b: both `OK`, Quadro T2000 with Max-Q Design, wall time 66 s and 60 s (limit 600 s).
 - `check_tracer.py gpu-a --compare gpu-b`: PASS, **exactly equal** (every max abs difference 0: loss, Dice, HD95, sensitivity, precision, AUROC, n_neigh, n_err). 0 skipped steps, no determinism warnings, same config hash.
