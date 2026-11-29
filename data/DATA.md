@@ -3,12 +3,13 @@
 | Field | BraTS 2023 GLI (training) |
 |---|---|
 | Source | Official BraTS 2023 challenge distribution (exact URL: to record) |
-| Licence / terms | **To confirm**: does each student need their own Synapse registration, or does the lab's access cover Anit? Must be confirmed before the first Kaggle upload, any publication or any public demo |
+| Licence / terms | **To confirm**: does each student need their own Synapse registration, or does the lab's access cover Anit? Must be confirmed before the first Kaggle run here (the data is already on Kaggle), any publication or any public demo |
 | Version / date downloaded | Not recorded |
 | Local path | The sibling's copy `/media/noman/E0948A169489EF7A/qarar-research/ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData/`, set as `BRATS_DATA_DIR` in `.env` (decided 2026-11-29). **Read only, enforced by code**: the NTFS folder is writable by everyone, so every writer calls `assert_writable_output` (`experiments/common/data.py`), which refuses any path under `BRATS_DATA_DIR`; `tests/test_no_write.py` checks it (spec 0002, built 2026-11-29) |
 | Hash (sha256) | Not computed. The sha256 manifest is deferred (spec 0002, decision 8) to before the first Kaggle upload |
 | Size | Size on disk not recorded. **Our audit (run by the human 2026-11-29, `results/0000-data-audit/summary.md`, committed text copy `data/audit-summary.md`, `cases.csv` sha256 `205a9a1b...65ea0f`):** 1,251 labelled cases from **1,133 patients**; 1,015 patients with one case and 118 with two (timepoints 000 and 001). Every case is 240 x 240 x 155 voxels at 1 x 1 x 1 mm, orientation LPS, all four sequences present |
 | Download | Already downloaded manually; command not recorded |
+| Kaggle copy | Already on Kaggle (the human, 2026-11-30): the private dataset with `brats-gli-train.tar.bin` on Anit's Kaggle account, uploaded for and used by the sibling thesis qarar-research. No new upload is planned. Same raw files as `BRATS_DATA_DIR`, so the same terms question above applies to using it here. Exact Kaggle dataset slug: to record in `experiments/0003-baseline/KAGGLE.md` (milestone 3). `KAGGLE.md` will check that the unpacked copy matches our audit (1,251 cases, `cases.csv` sha256) before any training. GPU quota is shared with the sibling (about 30 h per week reported there; to confirm) |
 | Ethics approval | Unknown, ask supervisor |
 | Known issues | Separate BraTS validation set appears to have no reference masks, so it is not used for supervised metrics |
 | Labels (code) | `common/data.py`: 1 NCR, 2 ED, 3 ET; WT = {1,2,3}, TC = {1,3}, ET = {3}; channels T1n, T1c, T2w, T2f. **Confirmed by our audit**: no value outside {0,1,2,3}. Label sets: {0,1,2,3} 1,180 cases, {0,2,3} 37, {0,1,2} 27, {0,2} 6, {0,1,3} 1 |
