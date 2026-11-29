@@ -1,6 +1,6 @@
 # What's built
 
-**Last updated:** 2026-11-29, Step 5 tracer bullet built (branch `feat/tracer-bullet`); ruff passed, pytest 145 passed, 3 deselected
+**Last updated:** 2026-11-29, Step 5 tracer bullet built (branch `feat/tracer-bullet`); ruff passed, pytest 152 passed, 3 deselected (after the review fixes)
 **Last full check:** the proposal builds with `latexmk -xelatex` to 7 pages. Fast gates pass: `ruff check .`, `pytest -q` (2 passed, 3 slow deselected); slow env tests 3 passed (human). pytest 11 passed after the Step 3 port. Citations verified (Step 3, `docs/literature/index.md`). Not run: CI, any experiment.
 
 | # | Feature | Status | What it gives you |
@@ -11,7 +11,7 @@
 | C | Python environment | done, all tests pass | uv env from `uv.lock`, ruff and pytest config, `tests/test_env_smoke.py` |
 | D | Literature map | done | `experiments/0006-literature/fetch_papers.py` (OpenAlex, logged), 19 refs checked, 4 added, notes in `docs/literature/review-notes.md`, revised gap |
 | E | Data layer (S0, S1, S2 code) | done: audit run, split committed, 99 tests pass | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
-| F | Tracer bullet (S0 to S9, tiny) | built; GPU runs passed, two runs exactly equal (2026-11-29) | `experiments/0002-tracer-bullet/` (run, check, table), `common/` training, uncertainty, error detection; spec 0003 (In Progress) |
+| F | Tracer bullet (S0 to S9, tiny) | built, verified, tested, reviewed; review fixes need a GPU rerun | `experiments/0002-tracer-bullet/` (run, check, table), `common/` training, uncertainty, error detection; spec 0003 (In Progress) |
 | B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup

@@ -1,9 +1,20 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 5 tracer bullet built and GPU checked (PR #5 open); next: optional `/check verify`, `/test`, `/check review`, then the human merges PR #5
+**Current phase:** Step 5 review fixes pushed to PR #5; next: the human reruns the two GPU runs (new metrics columns), then merges PR #5
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 5 review fixes (2026-11-29, branch `feat/tracer-bullet`): all 6 minors fixed
+1. Per mode zone: kept (spec, provisional), plus a shared zone per case (union of both predicted WTs and the reference WT): new `metrics.csv` columns `auroc_shared`, `n_neigh_shared`, `n_err_shared`, `auroc_shared_undefined`; a table row; `check_tracer.py` checks the shared zone is one voxel set per case. Step 7 still decides which is primary.
+2. Optimiser and scaler state freed and CUDA cache emptied before inference, so `peak_alloc_mib` is inference only.
+3. `run.json` is written right after the run folder is made; config copy, device, git, versions and GPU name moved inside the protected block; `determinism_state()` in `finally` can no longer hide the reason.
+4. `--compare` also requires the same seed, git commit, case counts and case lists; gates `auroc_shared` at 1e-3.
+5. Skipped steps are counted whenever the scaler is enabled; a fast test with a stand in scaler checks the count (2 of 4).
+6. The table prints `n/a` for memory that was not measured (AC-9).
+- Spec 0003 ACs 7, 8, 9, 11, 12 and the data model amended, each marked "Review fix 2026-11-29". The 5 nits stay open (TTA variance unused, `neighbourhood` in voxels, scheduler warning, no Dice or HD95 range check, `SystemExit`).
+- Gates: ruff passed; pytest 152 passed, 3 deselected.
+- The old GPU runs gpu-a and gpu-b predate the new columns, so `check_tracer.py` would now fail on them. The human reruns two GPU runs (for example gpu-c and gpu-d).
+- AI defaults, human may override: (1) fix 1 adds the shared zone next to the per mode zone, instead of replacing it, so the Step 7 choice stays open; (2) a commit difference fails `--compare` (two determinism runs must be from one commit).
 ### Step 5 review (2026-11-29, `/check review` on Sonnet): Approve with nits
 - 0 blockers, 0 major, 6 minor, 5 nits (`docs/reviews/2026-11-29-feat-tracer-bullet.md`). Minors: per mode neighbourhood (already deferred to Step 7); inference peak memory includes optimiser state; setup errors before the `try` leave no run.json; `--compare` does not check seed, commit or case lists; AMP skipped step branch untested; table prints `--` where AC-9 says `n/a` for missing memory. Not fixed yet. Ticked scope `Review it`.
 ### Step 5 test (2026-11-29, `/test tracer bullet`): 145 passed
@@ -122,7 +133,7 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Optional before merge: `/check verify tracer bullet`, `/test tracer bullet`, `/check review`; then the human merges PR #5 and the AI checks every branch commit reached `main`.
+- Human: rerun two GPU runs (`--run-name gpu-c`, `gpu-d`), `check_tracer.py results/0002-tracer-bullet/gpu-c --compare results/0002-tracer-bullet/gpu-d`, `make_table.py`; then merge PR #5; the AI checks every branch commit reached `main`.
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
