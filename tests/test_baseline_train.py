@@ -519,3 +519,10 @@ def test_table_averages_timepoints_first():
 
 def test_make_table_needs_metrics(tmp_path, capsys):
     assert make_table.main(["--run", str(tmp_path)]) == 1
+
+
+def test_a_missing_run_folder_fails_cleanly(tmp_path, capsys):
+    missing = str(tmp_path / "R")
+    assert evaluate.main(["--run", missing]) == 1
+    assert check_baseline.main([missing]) == 1
+    assert capsys.readouterr().out.count("no run.json") == 2

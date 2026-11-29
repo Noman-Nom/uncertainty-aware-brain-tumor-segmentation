@@ -72,6 +72,9 @@ def main(argv=None):
     ap.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     args = ap.parse_args(argv)
     run_dir = Path(args.run)
+    if not (run_dir / "run.json").is_file():
+        print(f"FAIL: no run.json in {run_dir}; pass the run folder train.py printed")
+        return 1
     rec = load_run(run_dir)
     best = run_dir / "checkpoints" / "best.pt"
     if rec.get("status") != "ok" or not best.is_file():

@@ -112,6 +112,9 @@ def main(argv=None):
     ap.add_argument("--cache-dir", default=None, help="default: the run's cache_dir")
     ap.add_argument("--structure-only", action="store_true")
     args = ap.parse_args(argv)
+    if not (Path(args.run_dir) / "run.json").is_file():
+        print(f"FAIL: no run.json in {args.run_dir}; pass the run folder train.py printed")
+        return 1
     problems = check_run(args.run_dir, args.cache_dir, args.structure_only)
     if problems:
         print("FAIL: " + problems[0] + "".join(f"\n  {q}" for q in problems[1:]))
