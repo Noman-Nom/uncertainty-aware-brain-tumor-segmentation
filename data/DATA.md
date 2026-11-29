@@ -3,7 +3,7 @@
 | Field | BraTS 2023 GLI (training) |
 |---|---|
 | Source | Official BraTS 2023 challenge distribution (exact URL: to record) |
-| Licence / terms | **To confirm**: does each student need their own Synapse registration, or does the lab's access cover Anit? Must be confirmed before the first Kaggle run here (the data is already on Kaggle), any publication or any public demo |
+| Licence / terms | **Use confirmed by the human (2026-11-30): Anit is fully allowed to use this dataset**, including on Kaggle. Still to do: copy the official terms text and citation list from the Synapse "Data Conditions" page here. A public demo that shows BraTS images stays off until that text is here and allows it |
 | Version / date downloaded | Not recorded |
 | Local path | The sibling's copy `/media/noman/E0948A169489EF7A/qarar-research/ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData/`, set as `BRATS_DATA_DIR` in `.env` (decided 2026-11-29). **Read only, enforced by code**: the NTFS folder is writable by everyone, so every writer calls `assert_writable_output` (`experiments/common/data.py`), which refuses any path under `BRATS_DATA_DIR`; `tests/test_no_write.py` checks it (spec 0002, built 2026-11-29) |
 | Hash (sha256) | Not computed. The sha256 manifest is deferred (spec 0002, decision 8) to before the first Kaggle upload |

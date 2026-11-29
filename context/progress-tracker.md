@@ -146,7 +146,7 @@
 3. ADR 0003 (paper search script on OpenAlex): **Accepted** as written. Port in Step 3.
 4. Data: `BRATS_DATA_DIR` points at the sibling's copy (local `.env`, not committed). Read only, enforced by a no-write test to build in Step 4.
 5. Split: **our own** 70/15/15 by patient, as in the proposal. Seed and stratification are fixed in the Step 4 spec, not copied from the sibling (theirs is 70/10/20).
-6. BraTS data-use terms: **to confirm** (see Blocked).
+6. BraTS data-use terms: **use confirmed by the human 2026-11-30** (Anit is fully allowed to use the dataset, Kaggle included); the official terms text is still to copy into `data/DATA.md`.
 7. Protocol, fixed before any result (`docs/architecture/system-overview.md`):
    - S6 neighbourhood radius: 5 voxels primary, with 2 and 10 as sensitivity only. Not tuned on validation.
    - Empty masks: both empty gives HD95 = 0 and Dice = 1. One empty gives HD95 = the image diagonal in mm (from our audit) and Dice = 0. Counts are reported.
@@ -188,7 +188,7 @@
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
 - Human: review and merge the task 11a PR (`feat/baseline-best-order`).
 - Then Step 6 milestone 3 (new chat): `KAGGLE.md` and the Kaggle pilot, once the three gates are open.
-- Human: choose how Kaggle clones the private repo (read only token in Kaggle Secrets, recommended, or a public repo).
+- Human (milestone 3 setup): create a read only GitHub token for this repo (fine grained, Contents: read) and store it in Kaggle Secrets; the repo stays private (decided 2026-11-30, the human agreed to give access). `KAGGLE.md` will name the secret.
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
@@ -198,5 +198,5 @@
 ## Blocked / waiting on supervisor
 - Thesis template, page limit, deadlines, language, spelling.
 - Ethics approval.
-- BraTS data-use terms: does Anit need their own Synapse registration? The human checks. This blocks the first Kaggle upload and any public demo.
+- BraTS terms text: use is confirmed (2026-11-30); only a public demo of BraTS images waits on the official terms text in `data/DATA.md`.
 - Roll number for the cover page.
