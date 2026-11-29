@@ -18,11 +18,15 @@ Output: `writing/proposal/proposal.pdf`.
 ## Reproduce results
 Not available yet. When experiments exist, one command per experiment will be listed here and in `experiments/AGENTS.md`.
 
+## Pipeline
+Audit -> patient split -> preprocess -> train -> single-pass and TTA inference -> metrics, error detection, cost -> paired statistics -> tables. Stage by stage in `docs/architecture/system-overview.md`.
+
 ## Repo map
-- `writing/` proposal, thesis chapters, `refs.bib`
-- `experiments/` experiment code (not started)
-- `data/` dataset notes only; MRI is never committed
-- `docs/` scope, specs, ADRs, literature notes, reviews
+- `writing/` proposal, thesis chapters, `refs.bib`; `tables/` and `figures/` are generated
+- `experiments/` experiment code, one `NNNN-name/` folder per experiment plus `common/` (not started)
+- `data/` dataset notes, `manifest.csv` and `splits/` (case IDs only); MRI is never committed
+- `results/` run outputs (ignored by git)
+- `docs/` scope, specs, ADRs and pipeline (`architecture/`), literature notes, reviews
 - `context/` overview and progress tracker
 - `app/` web demo (not started)
 - `AGENTS.md` rules for AI tools; `.claude/` workflow skills

@@ -19,6 +19,8 @@ Train a compact 3D U-Net on BraTS 2023 GLI and test whether TTA uncertainty find
 | 6  | Compact 3D U-Net baseline (GPU memory test, training) | Slice 3 | planned |
 | 7  | TTA uncertainty and confidence baseline (GA) | Slice 3 | planned |
 | 8  | Error-detection evaluation and statistics (GA) | Slice 3 | planned |
+
+Pipeline stage and experiment folder for each feature: 3 = S0 `0000-data-audit`, 4 = S1 `0001-splits`, 5 = S2 `common/data.py`, 6 = S3 `0003-baseline`, 7 = S4, S5, S8 `0004-uncertainty`, 8 = S6, S7, S9 `0005-error-detection`, 9 = S10 `app/`. Design: `docs/architecture/system-overview.md`.
 | 9  | Web demo                              | Slice 4    | planned     |
 | 10 | Thesis chapters                       | Slice 5    | planned     |
 | 11 | Consistency pass                      | Slice 5    | planned     |

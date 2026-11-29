@@ -1,9 +1,27 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
-  proposal-pdf:
+  repo-safety:
+    # Fast guard: no MRI, raw data, weights or secrets ever reach the repo, even if the local hook was skipped.
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block medical data, weights and secrets
+        run: |
+          bad=$(git ls-files | grep -E '\.(nii|nii\.gz|dcm|npy|npz|h5|hdf5|pt|pth|ckpt|safetensors|pem|key)$|(^|/)\.env$|^data/(raw|processed)/[^.]' || true)
+          if [ -n "$bad" ]; then echo "Blocked files tracked:"; echo "$bad"; exit 1; fi
+      - name: Block files over 5 MB
+        run: |
+          big=$(git ls-files -z | xargs -0 -I{} sh -c 'test $(wc -c < "{}") -gt 5000000 && echo "{}"' || true)
+          if [ -n "$big" ]; then echo "Files over 5 MB:"; echo "$big"; exit 1; fi
+
+  writing-pdf:
+    runs-on: ubuntu-latest
+    if: hashFiles('writing/proposal/proposal.tex') != ''
     steps:
       - uses: actions/checkout@v4
       - name: Install TeX Live
@@ -21,8 +39,9 @@ jobs:
           path: writing/proposal/proposal.pdf
 
   python:
+    # Starts only once ADR 0001 is accepted and both pyproject.toml and uv.lock are committed.
     runs-on: ubuntu-latest
-    if: hashFiles('pyproject.toml') != ''
+    if: hashFiles('pyproject.toml') != '' && hashFiles('uv.lock') != ''
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
