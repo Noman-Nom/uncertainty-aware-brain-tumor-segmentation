@@ -2,7 +2,7 @@
 
 Master's thesis (NUST MISIS, 09.04.01 Data Science; student Anit Hussain, supervisor Kalitin Denis Vladimirovich). We train a compact 3D U-Net on BraTS 2023 GLI and test whether test-time-augmentation (TTA) uncertainty identifies unreliable predictions better than single-pass softmax confidence (RQ1 to RQ5 in `writing/proposal/proposal.tex`, Table 1). Contribution: a controlled, reproducible, patient-level empirical study plus a research web demo. Not a clinical tool.
 
-## Stack
+## Stack------------------
 
 - **Language / runtime**: Python 3.12 with PyTorch and MONAI (ADR 0001, accepted; exact versions in `uv.lock` and `docs/whats-built.md`)
 - **Environment**: uv with a committed `uv.lock` (created 2026-11-29). The repo is on NTFS, so the venv lives outside it: set `UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-thesis` and `UV_LINK_MODE=copy` before any `uv` command (ADR 0001)
