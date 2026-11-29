@@ -1,0 +1,25 @@
+% Tracer bullet PDF (spec 0003, AC-10). Build after make_table.py has written the table:
+%   cd writing/tracer && latexmk -xelatex tracer.tex
+% The table comes from results/, which git ignores, so CI cannot build this file. Not committed.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[english]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+\title{Tracer bullet: one thin run from BraTS files to a table}
+\date{}
+
+\begin{document}
+\maketitle
+
+This page exists to show that the whole pipeline runs end to end: case selection, training,
+single pass and flip TTA inference, segmentation metrics, error detection, cost and the table
+below. It trains a tiny network for 150 steps on 3 cases and scores 2 validation patients.
+The numbers answer no research question.
+
+\input{../tables/0002-tracer-bullet.tex}
+
+\end{document}

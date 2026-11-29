@@ -10,6 +10,8 @@ import math
 import numpy as np
 import torch
 from monai.metrics import compute_hausdorff_distance
+from scipy.ndimage import distance_transform_edt
+from scipy.stats import rankdata
 
 # The one grid of all 1251 labelled cases in OUR audit (data/audit-summary.md, a text copy of
 # results/0000-data-audit/summary.md, run by the human 2026-11-29): every case 240x240x155
@@ -61,3 +63,34 @@ def region_metrics(pred, gt, spacing, empty_hd95_mm=None, with_hd95=True):
         "gt_empty": gt_empty,
         "pred_empty": pred_empty,
     }
+
+
+def neighbourhood(pred_wt, gt_wt, radius_vox):
+    """Voxels within Euclidean distance radius_vox (in voxels) of the union of the predicted and
+    reference WT (spec 0003, AC-7). An empty union gives an empty neighbourhood."""
+    union = np.asarray(pred_wt, dtype=bool) | np.asarray(gt_wt, dtype=bool)
+    if not union.any():
+        return np.zeros(union.shape, dtype=bool)
+    return distance_transform_edt(~union) <= radius_vox
+
+
+def auroc(scores, is_error):
+    """Rank based AUROC (Mann Whitney form, ties averaged) of scores for the positive class
+    is_error. NaN when either class is absent."""
+    s = np.asarray(scores, dtype=np.float64).ravel()
+    y = np.asarray(is_error, dtype=bool).ravel()
+    n1 = int(y.sum())
+    n0 = y.size - n1
+    if n1 == 0 or n0 == 0:
+        return math.nan
+    r = rankdata(s)
+    return float((r[y].sum() - n1 * (n1 + 1) / 2) / (float(n1) * float(n0)))
+
+
+def error_detection(pred, gt, score, neigh):
+    """Error = pred differs from gt, inside neigh; AUROC of score for error (spec 0003, AC-7)."""
+    neigh = np.asarray(neigh, dtype=bool)
+    err = (np.asarray(pred, dtype=bool) != np.asarray(gt, dtype=bool))[neigh]
+    a = auroc(np.asarray(score)[neigh], err)
+    return {"auroc": a, "n_neigh": int(neigh.sum()), "n_err": int(err.sum()),
+            "auroc_undefined": math.isnan(a)}

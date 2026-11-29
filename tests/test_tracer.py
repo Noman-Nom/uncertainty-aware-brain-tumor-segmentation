@@ -1,0 +1,155 @@
+"""The tracer bullet end to end on synthetic cases, CPU only (spec 0003, AC-1, AC-3, AC-6 to
+AC-9, AC-11 to AC-13). Two runs with the same seed must give equal metrics and losses."""
+import importlib
+import json
+import sys
+
+import pandas as pd
+import pytest
+from common.runlog import dump_config, load_config
+from conftest import REPO, write_case, write_splits
+
+FOLDER = REPO / "experiments" / "0002-tracer-bullet"
+sys.path.insert(0, str(FOLDER))
+run_tracer = importlib.import_module("run_tracer")
+check_tracer = importlib.import_module("check_tracer")
+make_table = importlib.import_module("make_table")
+
+TRAIN = [f"BraTS-GLI-0000{i}-000" for i in (1, 2, 3)]
+VAL = ["BraTS-GLI-00005-000", "BraTS-GLI-00006-000"]
+TEST_CASE = "BraTS-GLI-00009-000"
+
+
+@pytest.fixture(scope="module")
+def world(tmp_path_factory):
+    """5 synthetic cases (plus one test case on disk), a splits.csv, a tiny test config, and
+    two runs with the same seed."""
+    tmp = tmp_path_factory.mktemp("tracer")
+    data = tmp / "data"
+    for i, c in enumerate(TRAIN + VAL + [TEST_CASE]):
+        write_case(data, c, seed=i)
+    splits = tmp / "splits.csv"
+    write_splits(splits, [(c, "train", 0) for c in TRAIN] + [(c, "val", 0) for c in VAL]
+                 + [(TEST_CASE, "test", 0)])
+    cfg = load_config(FOLDER / "config.toml")
+    cfg["train"].update(iterations=3, patch=[16, 16, 16], amp=False)
+    cfg["infer"]["roi"] = [16, 16, 16]
+    cfg["model"].update(channels=[4, 8], strides=[2])
+    config = tmp / "config.toml"
+    dump_config(cfg, config)
+    out = tmp / "results"
+
+    def run(name, *extra):
+        return run_tracer.main(["--run-name", name, "--config", str(config), "--data-dir",
+                                str(data), "--splits", str(splits), "--out", str(out),
+                                "--device", "cpu", *extra])
+
+    assert run("a") == 0
+    assert run("b") == 0
+    return {"tmp": tmp, "data": data, "splits": splits, "out": out, "run": run}
+
+
+def test_run_writes_every_output(world):
+    d = world["out"] / "a"
+    rec = json.loads((d / "run.json").read_text())
+    assert rec["status"] == "ok" and rec["reason"] is None
+    assert rec["train_cases"] == TRAIN and rec["val_cases"] == VAL  # AC-1
+    assert rec["map_case"] == VAL[0] and rec["device"] == "cpu" and rec["gpu"] is None
+    assert rec["determinism"]["deterministic_algorithms"] is True
+    assert isinstance(rec["determinism_warnings"], list)
+    for f in ("config.toml", "train_log.csv", "last.pt", "metrics.csv", "cost.csv",
+              f"maps/{VAL[0]}.npz"):
+        assert (d / f).is_file(), f
+    m = pd.read_csv(d / "metrics.csv", dtype={"case_id": str, "patient_id": str})
+    assert tuple(m.columns) == run_tracer.METRIC_COLUMNS
+    assert len(m) == 2 * 2 * 3  # AC-6
+    assert set(m["mode"]) == {"single", "tta"} and set(m["region"]) == {"WT", "TC", "ET"}
+    assert not m["dice"].isna().any() and not m["hd95_mm"].isna().any()
+    assert TEST_CASE not in set(m["case_id"])
+    c = pd.read_csv(d / "cost.csv")
+    assert sorted(c["n_passes"]) == [1, 1, 8, 8]  # AC-8
+
+
+def test_same_seed_gives_equal_metrics_and_losses(world):
+    """AC-12, CPU: exactly equal."""
+    a, b = world["out"] / "a", world["out"] / "b"
+    assert (a / "metrics.csv").read_text() == (b / "metrics.csv").read_text()
+    la, lb = (pd.read_csv(r / "train_log.csv") for r in (a, b))
+    assert la["loss"].tolist() == lb["loss"].tolist()
+
+
+def test_check_tracer_passes_and_compares(world, capsys):
+    a, b, s = str(world["out"] / "a"), str(world["out"] / "b"), str(world["splits"])
+    assert check_tracer.main([a, "--structure-only", "--splits", s]) == 0
+    assert check_tracer.main([a, "--compare", b, "--structure-only", "--splits", s]) == 0
+    assert "exactly equal" in capsys.readouterr().out
+
+
+def test_check_tracer_fails_on_a_test_case_or_a_missing_map(world, tmp_path):
+    import shutil
+    bad = tmp_path / "bad"
+    shutil.copytree(world["out"] / "a", bad)
+    rec = json.loads((bad / "run.json").read_text())
+    rec["val_cases"] = [VAL[0], TEST_CASE]
+    (bad / "run.json").write_text(json.dumps(rec))
+    problems = check_tracer.check_run(bad, world["splits"], structure_only=True)
+    assert any("test split case" in p for p in problems)
+    rec["val_cases"] = VAL
+    (bad / "run.json").write_text(json.dumps(rec))
+    (bad / "maps" / f"{VAL[0]}.npz").unlink()
+    assert any("map file" in p for p in check_tracer.check_run(bad, world["splits"], True))
+
+
+def test_compare_fails_on_a_changed_dice(world, tmp_path):
+    import shutil
+    bad = tmp_path / "bad"
+    shutil.copytree(world["out"] / "b", bad)
+    m = pd.read_csv(bad / "metrics.csv", dtype={"case_id": str, "patient_id": str})
+    m.loc[0, "dice"] += 0.01
+    m.to_csv(bad / "metrics.csv", index=False)
+    problems, diffs = check_tracer.compare_runs(world["out"] / "a", bad)
+    assert diffs["dice"] == pytest.approx(0.01) and any("dice" in p for p in problems)
+
+
+def test_make_table_writes_a_plumbing_table(world, tmp_path):
+    out = tmp_path / "t.tex"
+    assert make_table.main([str(world["out"] / "a"), "--out", str(out)]) == 0
+    tex = out.read_text()
+    assert r"\label{tab:tracer}" in tex and r"\toprule" in tex
+    assert "A plumbing check only, not a result." in tex
+    assert "n/a (n < 6)" in tex and "of 2 validation patients" in tex
+    assert "_" not in tex.replace(r"\_", "")
+
+
+def test_existing_run_folder_is_refused(world):
+    before = (world["out"] / "a" / "run.json").read_text()
+    assert world["run"]("a") == 1
+    assert (world["out"] / "a" / "run.json").read_text() == before
+
+
+def test_nan_loss_fails_the_run(world, monkeypatch):
+    import common.training as training
+    monkeypatch.setattr(training, "make_loss",
+                        lambda: (lambda logits, y: logits.sum() * float("nan")))
+    assert world["run"]("nan") == 1
+    rec = json.loads((world["out"] / "nan" / "run.json").read_text())
+    assert rec["status"] == "failed" and rec["reason"].startswith("NonFiniteLoss")
+
+
+def test_writing_into_the_data_folder_is_refused(world):
+    with pytest.raises(ValueError, match="read-only data folder"):
+        run_tracer.main(["--run-name", "x", "--config", str(FOLDER / "config.toml"),
+                         "--data-dir", str(world["data"]), "--splits", str(world["splits"]),
+                         "--out", str(world["data"] / "out"), "--device", "cpu"])
+
+
+def test_make_table_paired_line_with_enough_patients():
+    """With 6 patients the CI and p are computed (the code path the real thesis uses)."""
+    rows = []
+    for i in range(6):
+        for mode, a in (("single", 0.6 + 0.01 * i), ("tta", 0.7 + 0.01 * i)):
+            rows.append({"patient_id": f"{i:05d}", "mode": mode, "region": "WT",
+                         "auroc": a, "auroc_undefined": False})
+    n, mean_d, ci, p = make_table.paired_wt(pd.DataFrame(rows), 200, 2026)
+    assert n == 6 and mean_d == pytest.approx(0.1)
+    assert ci[0] == pytest.approx(0.1) and ci[1] == pytest.approx(0.1) and 0 < p < 1

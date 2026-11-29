@@ -83,3 +83,60 @@ def test_hd95_uses_spacing():
 def test_without_hd95_gives_nan():
     assert math.isnan(region_metrics(vol((5, 5, 8)), vol((5, 5, 5)), SP,
                                      with_hd95=False)["hd95_mm"])
+
+
+# ---- error detection (spec 0003, AC-7) ----
+
+def test_auroc_known_answers():
+    from common.metrics import auroc
+    y = np.array([False, False, True, True])
+    assert auroc([0.1, 0.2, 0.8, 0.9], y) == 1.0
+    assert auroc([0.9, 0.8, 0.2, 0.1], y) == 0.0
+    assert auroc([0.5, 0.5, 0.5, 0.5], y) == 0.5
+    assert math.isnan(auroc([0.1, 0.2], [True, True]))
+    assert math.isnan(auroc([0.1, 0.2], [False, False]))
+    assert math.isnan(auroc([], []))
+
+
+def test_auroc_matches_pairwise_count_with_ties():
+    from common.metrics import auroc
+    rng = np.random.default_rng(3)
+    s = rng.integers(0, 5, size=60).astype(float)  # many ties
+    y = rng.uniform(size=60) < 0.4
+    pos, neg = s[y], s[~y]
+    want = ((pos[:, None] > neg[None]).sum() + 0.5 * (pos[:, None] == neg[None]).sum()) \
+        / (len(pos) * len(neg))
+    assert math.isclose(auroc(s, y), want, rel_tol=1e-12)
+
+
+def test_neighbourhood_radius_1_ball_holds_7_voxels():
+    from common.metrics import neighbourhood
+    a = np.zeros((7, 7, 7), bool)
+    a[3, 3, 3] = True
+    n = neighbourhood(a, np.zeros_like(a), 1)
+    assert n.sum() == 7 and n[3, 3, 3] and n[2, 3, 3] and not n[2, 2, 3]
+    assert neighbourhood(np.zeros_like(a), a, 0).sum() == 1
+
+
+def test_neighbourhood_of_empty_union_is_empty():
+    from common.metrics import neighbourhood
+    z = np.zeros((4, 4, 4), bool)
+    n = neighbourhood(z, z, 5)
+    assert n.shape == z.shape and n.dtype == bool and not n.any()
+
+
+def test_error_detection_toy_case():
+    from common.metrics import error_detection
+    gt = np.zeros((1, 1, 6), bool)
+    gt[..., 2:4] = True
+    pred = gt.copy()
+    pred[..., 4] = True  # one error
+    neigh = np.ones_like(gt)
+    score = np.zeros(gt.shape)
+    score[..., 4] = 1.0  # the error is the most uncertain voxel
+    e = error_detection(pred, gt, score, neigh)
+    assert e == {"auroc": 1.0, "n_neigh": 6, "n_err": 1, "auroc_undefined": False}
+    e = error_detection(gt, gt, score, neigh)  # no error at all
+    assert e["n_err"] == 0 and e["auroc_undefined"] and math.isnan(e["auroc"])
+    e = error_detection(pred, gt, score, np.zeros_like(gt))  # empty neighbourhood
+    assert e["n_neigh"] == 0 and e["auroc_undefined"]
