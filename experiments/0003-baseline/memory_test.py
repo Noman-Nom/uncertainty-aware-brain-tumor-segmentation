@@ -116,17 +116,38 @@ def select(rows):
 
 # ---------------------------------------------------------------- the child (one combination)
 
+# on a 4 GB card an out of memory often arrives as a plain RuntimeError, not OutOfMemoryError
+OOM_PATTERNS = ("out of memory", "CUBLAS_STATUS_ALLOC_FAILED", "CUDNN_STATUS_ALLOC_FAILED",
+                "Unable to find a valid cuDNN algorithm")
+
+
+def is_oom(e):
+    """True for a CUDA out of memory, whatever exception type carries it."""
+    return isinstance(e, torch.cuda.OutOfMemoryError) or (
+        isinstance(e, RuntimeError) and any(m in str(e) for m in OOM_PATTERNS))
+
+def _smi_float(v):
+    try:
+        return float(v)
+    except ValueError:  # "[N/A]" on some laptop GPUs
+        return None
+
+
 def smi_sample():
-    """(used MiB, temperature C, SM clock MHz, driver) of GPU 0 from nvidia-smi, or Nones."""
+    """(used MiB, temperature C, SM clock MHz, driver) of GPU 0 from nvidia-smi. Each field is
+    parsed on its own, so one "[N/A]" loses only that field; all None without nvidia-smi."""
     try:
         out = subprocess.run(
             ["nvidia-smi", "--query-gpu=memory.used,temperature.gpu,clocks.sm,driver_version",
              "--format=csv,noheader,nounits", "-i", "0"],
             capture_output=True, text=True, timeout=10, check=True).stdout.strip()
-        used, temp, clock, driver = (v.strip() for v in out.splitlines()[0].split(","))
-        return float(used), float(temp), float(clock), driver
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        fields = [v.strip() for v in out.splitlines()[0].split(",")]
+    except (OSError, subprocess.SubprocessError, IndexError):
         return None, None, None, None
+    fields += [""] * (4 - len(fields))
+    used, temp, clock = (_smi_float(v) for v in fields[:3])
+    driver = fields[3] if fields[3] and fields[3] != "[N/A]" else None
+    return used, temp, clock, driver
 
 
 def combo_cfg(cfg, patch, precision, steps):
@@ -210,7 +231,9 @@ def train_phase(cfg, cdir, cases, device, opts, r):
         _sync(device)
         if t_start is not None:
             r["s_per_iter"] = (time.perf_counter() - t_start) / (steps - w0 + 1)
-    except torch.cuda.OutOfMemoryError:
+    except RuntimeError as e:  # OutOfMemoryError is a RuntimeError too
+        if not is_oom(e):
+            raise  # any other error fails the whole test (child_main records it)
         r.update(oom=True, oom_phase="train")
     finally:
         batches.close()  # stops the loader workers
@@ -253,7 +276,9 @@ def infer_phase(model, cfg, device, shape, r):
             r[f"{phase}_single_s"] = timed(lambda c=c: predict_probs(model, image, c, device),
                                            device)
             r[f"{phase}_tta_s"] = timed(lambda c=c: tta_probs(model, image, c, device), device)
-        except torch.cuda.OutOfMemoryError:
+        except RuntimeError as e:
+            if not is_oom(e):
+                raise
             r.update(oom=True, oom_phase=phase)
         if device.type == "cuda":
             r[f"{phase}_peak_reserved_mib"] = _mib(torch.cuda.max_memory_reserved(device))
@@ -422,6 +447,12 @@ def main(argv=None):
         print(f"wrote {run_dir / 'timing.json'}")
         return 0 if ok else 1
     choice = select(rows)
+    errored = [r for r in rows if r.get("error")]
+    if errored:  # a crash is never read as "does not fit" (AC-6: no silent change)
+        e = errored[0]
+        choice = dict(choice, **{"pass": False, "reason": (
+            f"FAIL: {e['patch']}-{e['precision']} errored: {e['error']}"
+            + (f" (and {len(errored) - 1} more)" if len(errored) > 1 else ""))})
     with open(run_dir / "memory_test.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
         w.writeheader()

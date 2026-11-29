@@ -28,7 +28,9 @@ def frozen_make_loss():
 
 
 def frozen_train_loop(model, batches, cfg, device, log_path):
-    """train_loop at commit 26f4fda, copied verbatim apart from the NonFiniteLoss raise."""
+    """train_loop at commit 26f4fda. Left out, none of which changes a CPU value: the
+    NonFiniteLoss raise (an assert here), the skipped step count, the CUDA peak memory reset
+    and the per row flushes."""
     t = cfg["train"]
     n = t["iterations"]
     loss_fn = frozen_make_loss()

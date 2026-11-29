@@ -230,3 +230,73 @@ def test_dead_child_is_recorded(tmp_path, monkeypatch):
     r = memory_test.run_child(args, 16, "amp", tmp_path / "none.json")
     assert r["error"] == "child exited -9 without a result"
     assert r["fits"] is False and r["stable"] is False
+
+
+# ------------------------------------------------------------------ errors are never "no fit"
+
+@pytest.mark.parametrize(("msg", "want"), [
+    ("CUDA error: out of memory", True),
+    ("CUDA error: CUBLAS_STATUS_ALLOC_FAILED when calling cublasCreate(handle)", True),
+    ("Unable to find a valid cuDNN algorithm to run convolution", True),
+    ("cuDNN error: CUDNN_STATUS_INTERNAL_ERROR", False),
+])
+def test_is_oom(msg, want):
+    assert memory_test.is_oom(RuntimeError(msg)) is want
+    assert memory_test.is_oom(ValueError("out of memory")) is False
+
+
+def test_runtime_oom_in_training_is_an_oom(cached, monkeypatch):
+    def oom(self, b):
+        raise RuntimeError("CUDA error: out of memory")
+
+    monkeypatch.setattr(memory_test.Trainer, "step", oom)
+    cfg = load_config(FOLDER / "config.toml")
+    r = memory_test.measure(cfg, 32, "amp", cached, TRAIN, torch.device("cpu"), opts())
+    assert (r["oom"], r["oom_phase"], r["fits"], r["stable"]) == (True, "train", False, False)
+    assert r["infer_fp32_single_s"] is None  # inference skipped after a training OOM
+
+
+def test_other_runtime_error_is_raised(cached, monkeypatch):
+    def broken(self, b):
+        raise RuntimeError("cuDNN error: CUDNN_STATUS_INTERNAL_ERROR")
+
+    monkeypatch.setattr(memory_test.Trainer, "step", broken)
+    cfg = load_config(FOLDER / "config.toml")
+    with pytest.raises(RuntimeError, match="INTERNAL_ERROR"):
+        memory_test.measure(cfg, 32, "amp", cached, TRAIN, torch.device("cpu"), opts())
+
+
+def test_an_errored_combination_fails_the_whole_test(cached, tmp_path, monkeypatch, capsys):
+    good = row(64, "amp", train=1000, infer=1000)
+
+    def fake(args, patch, precision, path):
+        if (patch, precision) == (48, "fp32"):
+            r = dict.fromkeys(memory_test.FIELDS)
+            r.update(patch=patch, precision=precision, fits=False, stable=False,
+                     error="RuntimeError: cuDNN error")
+            return r
+        return dict(good, patch=patch, precision=precision)
+
+    monkeypatch.setattr(memory_test, "run_child", fake)
+    out = tmp_path / "out"
+    code = memory_test.main(["--cache-dir", str(cached), "--out", str(out), *HOOKS,
+                             "--patches", "32,48"])
+    assert code == 1  # although 48 amp fits and is stable
+    assert capsys.readouterr().out.strip().splitlines()[-1] == (
+        "FAIL: 48-fp32 errored: RuntimeError: cuDNN error")
+    (run_dir,) = out.iterdir()
+    res = json.loads((run_dir / "memory_test.json").read_text())
+    assert res["pass"] is False and res["chosen_patch"] == 48  # kept, but not a PASS
+
+
+def test_smi_fields_parse_one_by_one(monkeypatch):
+    out = "1234, [N/A], 1200, 580.178\n"
+    monkeypatch.setattr(memory_test.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=out))
+    assert memory_test.smi_sample() == (1234.0, None, 1200.0, "580.178")
+
+    def missing(*a, **k):
+        raise FileNotFoundError("nvidia-smi")
+
+    monkeypatch.setattr(memory_test.subprocess, "run", missing)
+    assert memory_test.smi_sample() == (None, None, None, None)
