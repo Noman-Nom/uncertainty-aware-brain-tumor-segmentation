@@ -4,6 +4,7 @@ One uncompressed <case_id>.npz per case, plus manifest.csv (one row per case) an
 per cache dir). Every file is written to a temp name and renamed, so a crash never leaves a half
 file. The cache never lives inside BRATS_DATA_DIR (assert_writable_output).
 """
+import copy
 import csv
 import hashlib
 import json
@@ -29,6 +30,17 @@ def repo_path(p):
 
 def cache_dir(cfg):
     return repo_path(cfg["data"]["cache_dir"])
+
+
+def with_cache_dir(cfg, override):
+    """A copy of cfg with [data] cache_dir set to override (a --cache-dir flag), or cfg itself
+    when override is None. Use the copy for the cache guard only, never for config_hash: runs
+    record the cache hash, not the path (spec 0004, AC-1), so Kaggle and the laptop hash alike."""
+    if override is None:
+        return cfg
+    out = copy.deepcopy(cfg)
+    out["data"]["cache_dir"] = str(override)
+    return out
 
 
 def preprocess_hash(cfg):
