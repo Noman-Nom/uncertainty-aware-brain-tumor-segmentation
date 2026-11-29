@@ -61,3 +61,25 @@ def test_check_cache_refuses_another_preprocess_hash(cfg, synthetic_cases):
 def test_no_cache_json(cfg):
     (err,) = cache.check_cache(cfg, [])
     assert "no cache.json" in err
+
+
+def test_raw_and_cached_train_paths_match(cfg, synthetic_cases):
+    """Review 2026-11-29: one training recipe. Same seed gives the same keys, dtypes and shapes
+    on the raw path (Preprocess) and the cached path (CachedCase)."""
+    from common.data import cached_train_transforms, items, train_transforms
+    data, _, train, _ = synthetic_cases
+    cdir = fill(cfg, data, {"train": train[:1]})
+    cfg["train"] = {"patch": [16, 16, 16], "pos": 1, "neg": 1, "flip_p": 0.5,
+                    "intensity_scale": 0.1, "intensity_shift": 0.1}
+    raw_t, cached_t = train_transforms(cfg), cached_train_transforms(cfg)
+    raw_t.set_random_state(seed=0)
+    cached_t.set_random_state(seed=0)
+    (raw,) = raw_t(items(data, train[:1])[0])
+    (cached,) = cached_t(cached_items(cdir, train[:1])[0])
+    assert [t.__class__ for t in raw_t.transforms[1:]] == [
+        t.__class__ for t in cached_t.transforms[1:]]
+    for k in ("image", "label", "wt"):
+        assert raw[k].dtype == cached[k].dtype, k
+        assert tuple(raw[k].shape) == tuple(cached[k].shape), k
+    assert tuple(raw["image"].shape) == (4, 16, 16, 16)
+    np.testing.assert_allclose(np.asarray(raw["image"]), np.asarray(cached["image"]), atol=1e-2)

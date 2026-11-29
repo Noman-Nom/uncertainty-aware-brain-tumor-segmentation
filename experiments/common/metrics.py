@@ -11,8 +11,8 @@ import numpy as np
 import torch
 from monai.metrics import compute_hausdorff_distance
 
-# The one grid of all 1251 labelled cases in OUR audit (results/0000-data-audit/summary.md,
-# run by the human 2026-11-29): every case 240x240x155 at 1x1x1 mm. A new dataset or grid means a
+# The one grid of all 1251 labelled cases in OUR audit (data/audit-summary.md, a text copy of
+# results/0000-data-audit/summary.md, run by the human 2026-11-29): every case 240x240x155 at 1x1x1 mm. A new dataset or grid means a
 # new audit and a new value here, never a copied one.
 AUDIT_SHAPE = (240, 240, 155)
 AUDIT_SPACING_MM = (1.0, 1.0, 1.0)

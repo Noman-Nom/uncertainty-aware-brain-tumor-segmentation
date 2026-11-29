@@ -223,7 +223,7 @@ class Preprocess(Transform):
         return {
             "case_id": d["case_id"],
             "image": normalise(image, self.low_pct, self.high_pct, d["case_id"]),
-            "label": label_to_regions(label),
+            "label": label_to_regions(label).astype(np.float32),  # same dtype as CachedCase
             "wt": (label > 0)[None].astype(np.uint8),
             "pixdim": np.array(pixdim, dtype=np.float32),
         }
@@ -289,11 +289,12 @@ def cached_eval_transforms(cfg):
     return Compose([CachedCase()])
 
 
-def cached_train_transforms(cfg):
+def _train_recipe(cfg):
+    """The ONE training recipe (pad, crop, flip, intensity), shared by the raw and cached paths
+    so the two can never drift apart (review 2026-11-29). A test checks they match."""
     t = cfg["train"]
     keys = ["image", "label", "wt"]
-    return Compose([
-        CachedCase(),
+    return [
         SpatialPadd(keys=keys, spatial_size=t["patch"], value=0),
         # label_key is the 1 channel WT mask (MONAI treats channel 0 of a multichannel label as
         # background)
@@ -304,7 +305,11 @@ def cached_train_transforms(cfg):
         *(RandFlipd(keys=keys, prob=t["flip_p"], spatial_axis=a) for a in range(3)),
         RandBrainIntensityd(keys="image", scale=t["intensity_scale"],
                             shift=t["intensity_shift"]),
-    ])
+    ]
+
+
+def cached_train_transforms(cfg):
+    return Compose([CachedCase(), *_train_recipe(cfg)])
 
 
 def _pct(cfg):
@@ -317,12 +322,4 @@ def eval_transforms(cfg):
 
 
 def train_transforms(cfg):
-    t = cfg["train"]
-    keys = ["image", "label", "wt"]
-    return Compose([
-        Preprocess(*_pct(cfg)),
-        SpatialPadd(keys=keys, spatial_size=t["patch"], value=0),
-        RandCropByPosNegLabeld(keys=keys, label_key="wt", spatial_size=t["patch"],
-                               pos=t["pos"], neg=t["neg"], num_samples=1,
-                               image_key="image", image_threshold=0),
-    ])
+    return Compose([Preprocess(*_pct(cfg)), *_train_recipe(cfg)])
