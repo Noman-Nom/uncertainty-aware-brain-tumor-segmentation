@@ -181,7 +181,7 @@
 - `writing/refs.bib` 19 entries, **all unverified**.
 
 ## In progress
-- None.
+- PR #8 (`feat/baseline-best-order`, task 11a): open, waiting for your review and merge. PR body written directly, not via `/document pr` (AI default).
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
