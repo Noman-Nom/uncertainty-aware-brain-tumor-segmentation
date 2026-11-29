@@ -17,14 +17,21 @@ def build_model(cfg):
                 channels=m["channels"], strides=m["strides"], num_res_units=m["num_res_units"])
 
 
+def infer_amp(cfg, device):
+    """fp16 autocast for inference? [infer] amp when the key exists, else [train] amp (spec
+    0004, AC-3: training precision no longer silently sets inference precision). CUDA only."""
+    amp = cfg["infer"].get("amp", cfg["train"]["amp"])
+    return bool(amp) and device.type == "cuda"
+
+
 @torch.no_grad()
 def predict_probs(model, image, cfg, device):
     """Normalised image (4, X, Y, Z) NumPy -> region probabilities (3, X, Y, Z) NumPy float32.
 
-    Buffers stay float32; only the model call runs under fp16 autocast (on CUDA with amp on).
+    Buffers stay float32; only the model call runs under fp16 autocast (infer_amp).
     """
     inf = cfg["infer"]
-    amp = cfg["train"]["amp"] and device.type == "cuda"
+    amp = infer_amp(cfg, device)
 
     def net(x):
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):

@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 import torch
-from common.model import build_model, predict, predict_probs
+from common.model import build_model, infer_amp, predict, predict_probs
 
 
 def tiny_cfg(threshold=0.5):
@@ -44,3 +44,26 @@ def test_predict_is_repeatable(model):
     cpu = torch.device("cpu")
     assert np.array_equal(predict_probs(model, image, tiny_cfg(), cpu),
                           predict_probs(model, image, tiny_cfg(), cpu))
+
+
+BASELINE_MODEL = {"channels": [16, 32, 64, 128, 256], "strides": [2, 2, 2, 2],
+                  "num_res_units": 2}
+
+
+def test_baseline_model_size():
+    """Spec 0004, AC-4: 4,810,074 trainable parameters (counted 2026-11-29)."""
+    m = build_model({"model": BASELINE_MODEL})
+    assert sum(p.numel() for p in m.parameters() if p.requires_grad) == 4_810_074
+
+
+@pytest.mark.parametrize(("train_amp", "infer", "want"), [
+    (True, {}, True),  # no [infer] amp key: falls back to [train] amp (the tracer)
+    (False, {}, False),
+    (True, {"amp": False}, False),  # the baseline: fp16 training, float32 inference
+    (False, {"amp": True}, True),
+])
+def test_infer_amp_reads_infer_key_first(train_amp, infer, want):
+    """Spec 0004, AC-3."""
+    cfg = {"train": {"amp": train_amp}, "infer": infer}
+    assert infer_amp(cfg, torch.device("cuda")) is want
+    assert infer_amp(cfg, torch.device("cpu")) is False  # never autocast on CPU
