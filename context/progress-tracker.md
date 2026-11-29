@@ -148,7 +148,7 @@
 - `writing/refs.bib` 19 entries, **all unverified**.
 
 ## In progress
-- Step 6 milestone 1: code done, your laptop run (task 6) open. PR 1 on `feat/baseline`.
+- Step 6 milestone 1: code done, your laptop run (task 6) open. Draft PR #6 on `feat/baseline` (do not merge before task 6).
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
