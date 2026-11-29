@@ -240,7 +240,7 @@ Tracer Bullet: each milestone thickens the working tracer path and ends in somet
 8. [x] Resume (`checkpoint_every`, `train.pid`, `val_history` rebuilt from `val_log.csv`, orphan rule) and failure handling (SIGTERM, `.failure`), satisfies **AC-12**, **AC-13**
 9. [x] `evaluate.py`, `make_table.py`, `check_baseline.py`, satisfies **AC-15**, **AC-16**, **AC-17**, **AC-18**
 10. [x] Synthetic cache tests: happy path, resume, NaN, leakage, determinism, satisfies **AC-19** and the scenarios above
-11. [ ] You run one `train.py --quick` on the laptop GPU on the 16 cached cases plus 4 cached val cases, then `check_baseline.py --structure-only`, satisfies **AC-14**
+11. [x] You run one `train.py --quick` on the laptop GPU on the 16 cached cases plus 4 cached val cases, then `check_baseline.py --structure-only`, satisfies **AC-14**
 
 *Milestone 3 (after milestone 2, on `main` or with PR 2)*
 12. [ ] `KAGGLE.md` from the measured numbers, with the three gates: cache to `/tmp` with `--cache-dir`, then a `memory_test.py --timing-only` pilot on the Kaggle GPU, then `iterations_rule` fills `iterations` (a commit), then the full run, satisfies **AC-10**, **AC-20**

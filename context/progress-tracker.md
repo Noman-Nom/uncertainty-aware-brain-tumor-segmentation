@@ -1,9 +1,13 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 milestone 2 code built (tasks 7 to 10, branch `feat/baseline-train`, draft PR stacked on #6); next: you merge PR #6, then run the quick GPU check (task 11)
+**Current phase:** Step 6 milestone 2 done (tasks 7 to 11, quick GPU check PASS; PR #7 stacked on #6); next: you merge PR #6, then PR #7; then milestone 3 in a new chat
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 6 milestone 2, task 11: quick GPU check (2026-11-29, the human ran it)
+- `preprocess.py --splits val --limit 8`: 8 val cases added (24 cached), 0.896 s per case. quick run `20261129-200519-5531618c` (commit b1b72f0, laptop T2000): `OK`; 16 train and 4 selection cases, 0 skipped steps, peak reserved 588 MiB, 0.422 s per iteration, loss first 50 mean 1.513 vs last 50 mean 1.003, best score 0.387 at iteration 200, about 100 s. `evaluate.py`: 24 rows, 8 cached val cases (patients 00009 and 00016 with two timepoints); `make_table.py`: 6 patients, 8 cases; `check_baseline.py --structure-only`: PASS. Plumbing numbers, not results.
+- First attempt passed the letter `R` instead of the folder; fixed the instructions, and `evaluate.py` and `check_baseline.py` now print a clean FAIL for a folder with no `run.json` (commit c009f12, test added).
+- Spec task 11 and scope milestone 2 ticked. PR #7 moved from draft to ready.
 ### Step 6 milestone 2 build: train, resume, evaluate, table, check (2026-11-29, branch `feat/baseline-train`, spec 0004 build plan tasks 7 to 10)
 - `experiments/0003-baseline/train.py`: config guards on the base config (roi = patch, clip set, `warmup = iterations // 50`, 10 val points), memory test match, `iterations_rule` (AC-10, pure), cache and leakage guards (all train cases `train`, all selection cases `val`, disjoint patients), `run.json` at once, validation every `val_every` with the AC-11 write order (`val_log.csv`, `best.pt`, `last.pt`, `run.json`), `last.pt` every `checkpoint_every`, `--quick`, `--seed`, `--cache-dir`, `--resume` (guards, logs cut back, `val_history` rebuilt from `val_log.csv`, orphan `best.pt` renamed), `train.pid`, SIGTERM as interrupted (exit 130), non finite loss as failed with the `failure` record (exit 1).
 - `evaluate.py` (AC-15, `metrics_val.csv`), `make_table.py` (AC-16, timepoints averaged per patient first), `check_baseline.py` (AC-17, AC-18, `--structure-only`).
@@ -165,13 +169,12 @@
 
 ## In progress
 - Step 6 milestone 1: done; PR #6 waits for your merge.
-- Step 6 milestone 2: code and tests built (tasks 7 to 10); draft PR #7 stacked on #6; task 11 (your quick GPU run) open.
+- Step 6 milestone 2: done; PR #7 (stacked on #6) waits for your merge after #6.
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
 - You: review and merge PR #6 first (then a chat checks every branch commit reached `main`), then the milestone 2 PR.
-- You (task 11, laptop GPU, a few minutes): `uv run python experiments/0003-baseline/preprocess.py --splits val --limit 8`, then `uv run python experiments/0003-baseline/train.py --quick`, then with R the printed run folder: `uv run python experiments/0003-baseline/evaluate.py --run R`, `uv run python experiments/0003-baseline/make_table.py --run R`, `uv run python experiments/0003-baseline/check_baseline.py R --structure-only`. Paste the last two lines of each.
 - `/architect baseline: quick run invariants and the orphan best reset` (the AC-14 vs AC-9 wording, and AC-11 after an orphan; see the milestone 2 entry).
 - Then Step 6 milestone 3 (new chat): `KAGGLE.md` and the Kaggle pilot, once the three gates are open.
 - Human: choose how Kaggle clones the private repo (read only token in Kaggle Secrets, recommended, or a public repo).
