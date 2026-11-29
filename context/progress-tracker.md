@@ -1,9 +1,13 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 5 review fixes pushed to PR #5; next: the human reruns the two GPU runs (new metrics columns), then merges PR #5
+**Current phase:** Step 5 tracer bullet complete on PR #5 (review fixes GPU checked); next: the human merges PR #5
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 5 GPU rerun after the review fixes (2026-11-29, the human, commit e3d8271, clean tree)
+- gpu-c and gpu-d: both OK (59 s); `--compare` PASS, exactly equal on every column including the new shared zone ones; peak reserved 54 MiB, 0 skipped steps, no warnings.
+- Inference peak memory 115.3 and 123.4 MiB per case (was 116.5 and 124.6 before the optimiser was freed; the tiny model's optimiser state is small). TTA 10.3 and 9.3 s vs single 0.92 and 0.99 s.
+- Methods note for Step 7 (tracer, n = 2, not a result): with the per mode zone, mean WT AUROC was 0.709 single vs 0.689 TTA; with the shared zone, 0.710 single vs 0.735 TTA. The zone choice flipped which mode looked better, so it must be fixed in the Step 7 analysis spec before any validation comparison is looked at again.
 ### Step 5 review fixes (2026-11-29, branch `feat/tracer-bullet`): all 6 minors fixed
 1. Per mode zone: kept (spec, provisional), plus a shared zone per case (union of both predicted WTs and the reference WT): new `metrics.csv` columns `auroc_shared`, `n_neigh_shared`, `n_err_shared`, `auroc_shared_undefined`; a table row; `check_tracer.py` checks the shared zone is one voxel set per case. Step 7 still decides which is primary.
 2. Optimiser and scaler state freed and CUDA cache emptied before inference, so `peak_alloc_mib` is inference only.
@@ -133,7 +137,7 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Human: rerun two GPU runs (`--run-name gpu-c`, `gpu-d`), `check_tracer.py results/0002-tracer-bullet/gpu-c --compare results/0002-tracer-bullet/gpu-d`, `make_table.py`; then merge PR #5; the AI checks every branch commit reached `main`.
+- Human: merge PR #5; then the AI checks every branch commit reached `main`.
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).

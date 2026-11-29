@@ -11,7 +11,7 @@
 | C | Python environment | done, all tests pass | uv env from `uv.lock`, ruff and pytest config, `tests/test_env_smoke.py` |
 | D | Literature map | done | `experiments/0006-literature/fetch_papers.py` (OpenAlex, logged), 19 refs checked, 4 added, notes in `docs/literature/review-notes.md`, revised gap |
 | E | Data layer (S0, S1, S2 code) | done: audit run, split committed, 99 tests pass | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
-| F | Tracer bullet (S0 to S9, tiny) | built, verified, tested, reviewed; review fixes need a GPU rerun | `experiments/0002-tracer-bullet/` (run, check, table), `common/` training, uncertainty, error detection; spec 0003 (In Progress) |
+| F | Tracer bullet (S0 to S9, tiny) | built, verified, tested, reviewed; GPU rerun after fixes passed, exactly equal | `experiments/0002-tracer-bullet/` (run, check, table), `common/` training, uncertainty, error detection; spec 0003 (In Progress) |
 | B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup
