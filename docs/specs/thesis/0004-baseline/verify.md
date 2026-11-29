@@ -77,3 +77,11 @@ Milestone 3 runs on Kaggle by `KAGGLE.md`, only after the three gates in `index.
 - [ ] `uv run python experiments/0003-baseline/make_table.py --run R` (`wrote writing/tables/0003-baseline-val.tex ...`) → AC-16
 - [ ] `uv run python experiments/0003-baseline/check_baseline.py R --structure-only` (`PASS: R (structure only)`) → AC-18
 - Task 11 done 2026-11-29 (the human): quick run `20261129-200519-5531618c` (commit b1b72f0, laptop T2000): `OK`; 16 train and 4 selection cases, 0 skipped steps, peak reserved 588 MiB, 0.422 s per iteration, loss first 50 mean 1.513 vs last 50 mean 1.003, best score 0.387 at iteration 200, about 100 s. `evaluate.py`: 24 rows, 8 cached val cases (patients 00009 and 00016 with two timepoints); `make_table.py`: 6 patients, 8 cases; `check_baseline.py --structure-only`: PASS. Plumbing numbers, not results → AC-14 to AC-16, AC-18
+
+## Spec update checks (2026-11-29, `/architect`, build task 11a)
+- [ ] Crash after `last.pt`, before `best.pt`, at a new best: the resume rewrites `best.pt` from `last.pt` (iteration and score equal), records `kind: best_from_last`, and the run ends with `best_score` the highest score in `val_history` → AC-11, AC-12
+- [ ] Crash before `last.pt` at a val point: `best.pt` unchanged, logs cut, nothing recorded in `orphans` → AC-12
+- [ ] A `best.pt` newer than `last.pt` (planted): renamed `best_orphan_<it>.pt`, recorded `kind: orphan`, best kept from `last.pt`, `check_baseline.py` (also `--structure-only`) prints FAIL → AC-12, AC-18
+- [ ] Resume of a resume keeps every `orphans` entry; stale `checkpoints/*.tmp` are gone after a resume → AC-12
+- [ ] `check_baseline.py` fails a run whose `best_iteration` is not the first val point with the top score → AC-18
+- [ ] A quick run still refuses `grad_clip = 0` and a config file with `val_every x 10 != iterations` → AC-9

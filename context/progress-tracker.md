@@ -1,9 +1,14 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 milestones 1 and 2 merged to `main` (PR #6 as 3429c23, PR #7 as 8abb048; every branch commit checked on `main`); next: milestone 3 (`KAGGLE.md`, Kaggle pilot) in a new chat, once its gates are open
+**Current phase:** Step 6 milestones 1 and 2 merged; spec 0004 updated (quick invariants, write order); next: `/develop baseline` task 11a in a new chat, then milestone 3
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 6 spec update (2026-11-29, `/architect baseline: quick run invariants and the orphan best reset`, on `main`)
+- Spec 0004 updated in place (status stays In Progress). AC-9 and the Key invariants: the invariants are checked on the config file before `--quick`; quick keeps 2 val points; `--quick` also skips the length rule. AC-14 names the `--quick-iterations` test hook, AC-15 what a quick evaluate scores, AC-18 the exact `--structure-only` list. No code change needed for these (milestone 2 already does it).
+- Orphan fix, changes code: the write order at a val point becomes `val_log.csv`, `last.pt`, `best.pt`, `run.json`, so `best.pt` can never be newer than `last.pt`. A resume after a crash between `last.pt` and `best.pt` rebuilds `best.pt` from `last.pt` (`orphans` kind `best_from_last`). A found orphan is kept, recorded (kind `orphan`) and fails `check_baseline.py`. The check also tests the best score against `val_history`, the tie rule and the `best.pt` iteration. New build task 11a; scope milestone 2b box added.
+- Cross check by another model (Sonnet, read only): 11 gaps and 1 simpler design. My first fix (keep the previous best as `best_prev.pt`) was replaced by its simpler reorder, which closes most gaps by design; the rest (stale `.tmp` deleted at resume, the `orphans` entry shape, exact float equality, the tie rule check, `evaluate.py` reads only `best.pt`, orphans carried across resumes) were written into AC-11, AC-12 and AC-18. Rationale defaults 23 to 26, verify checks added.
+- AI defaults, human may override: (1) took the cross check's reorder over `best_prev.pt` (runner up recorded); (2) a found orphan fails the check rather than refusing the resume; (3) accepted the spec without a question round (your rule).
 ### Step 6 milestones 1 and 2 merged (2026-11-29)
 - PR #6 merged as 3429c23 and PR #7 as 8abb048. `git log origin/main..feat/baseline` and `..feat/baseline-train` are both empty, so every commit reached `main`. Gates on `main`: ruff passed; pytest 251 passed, 3 deselected.
 ### Step 6 milestone 2, task 11: quick GPU check (2026-11-29, the human ran it)
@@ -175,7 +180,7 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- `/architect baseline: quick run invariants and the orphan best reset` (the AC-14 vs AC-9 wording, and AC-11 after an orphan; see the milestone 2 entry).
+- `/develop baseline` (new chat): task 11a of spec 0004 (write order, best rebuild on resume, check), a small branch and PR.
 - Then Step 6 milestone 3 (new chat): `KAGGLE.md` and the Kaggle pilot, once the three gates are open.
 - Human: choose how Kaggle clones the private repo (read only token in Kaggle Secrets, recommended, or a public repo).
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
