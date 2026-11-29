@@ -164,7 +164,7 @@
 
 ## In progress
 - Step 6 milestone 1: done; PR #6 waits for your merge.
-- Step 6 milestone 2: code and tests built (tasks 7 to 10); draft PR stacked on #6; task 11 (your quick GPU run) open.
+- Step 6 milestone 2: code and tests built (tasks 7 to 10); draft PR #7 stacked on #6; task 11 (your quick GPU run) open.
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
