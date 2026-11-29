@@ -39,3 +39,24 @@ Before any `uv` command: `export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-thesis
 ## What a pass does not prove
 
 The Dice and AUROC values say nothing about RQ1 to RQ4. They come from 150 steps, 3 training cases and 2 validation patients. A pass shows only that the wiring is right and repeatable.
+
+## Value sourcing coverage (added by /develop, 2026-11-29)
+
+Each row of the spec's Value sourcing table and the check that exercises its source.
+
+| Value | Source in the spec | Checked by |
+|---|---|---|
+| train and val case IDs | `select_cases` with `[run]` | `test_run_writes_every_output` (exact lists), `check_tracer.py` against `splits.csv`, `test_check_tracer_fails_on_a_test_case_or_a_missing_map` |
+| image, label regions, spacing | `Preprocess` keys | the synthetic run (HD95 in mm from `pixdim`), `test_common_data.py` |
+| loss, lr | `make_loss`, cosine from `[train]` | `test_three_cpu_steps_log_every_iteration` (lr at step 1, cosine decreasing), `test_make_loss_is_float32_and_positive` |
+| single and TTA probabilities | `predict_probs`, `tta_probs` with `FLIP_AXES` | the flip back tests in `test_common_uncertainty.py` |
+| predicted masks | probability `> [infer] threshold` | `metrics.csv` Dice in the synthetic run; slow step 3 |
+| Dice, HD95, empty flags | `region_metrics`, `HD95_EMPTY_MM` | `test_common_metrics.py`, `check_tracer.py` (no NaN) |
+| neighbourhood, error set, score | `neighbourhood` on that mode's predicted WT, `pred != gt`, `binary_entropy` | `test_neighbourhood_*`, `test_error_detection_toy_case`, `test_auroc_*` |
+| wall time, peak memory | `timed` with CUDA synchronise | `cost.csv` structure on CPU in the tests; **CUDA path only in your slow runs** (steps 1 to 3) |
+| per patient d, CI, p | `metrics.csv` by `patient_id`, `[stats]` | `test_make_table_writes_a_plumbing_table` (n/a path), `test_make_table_paired_line_with_enough_patients` (n = 6 path) |
+| run.json provenance | `runlog`, `determinism_state`, caught warnings | `test_run_writes_every_output` |
+| map case | first sorted val case | `test_run_writes_every_output` |
+| caption n | patients with defined WT AUROC in both modes | `test_make_table_writes_a_plumbing_table` |
+
+Not covered by any fast test: GradScaler with AMP enabled, the skipped step count, CUDA timing and memory. Your GPU runs are the first to exercise them.
