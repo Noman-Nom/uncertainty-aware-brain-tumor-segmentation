@@ -4,6 +4,10 @@
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 5 test (2026-11-29, `/test tracer bullet`): 145 passed
+- Scope was the branch diff (nothing uncommitted; AI default). Extended `tests/test_tracer.py` with 12 gap tests tagged by AC: interrupted (exit 130) and generic failure exits, missing data folder and missing input file (no folder written), failed status, loss signal and the CUDA only memory limit in the full check, NaN handling and config hash in `--compare`, `make_table.py` refusing a failed run, the two empty rule counts, dashes for undefined AUROC and CPU memory, CPU timing.
+- Gates: ruff passed; pytest 145 passed, 3 deselected. Ticked scope `Test it`.
+- Not automated: the CUDA path (GradScaler with AMP, skipped steps, CUDA timing and memory) and the PDF build; both were checked by your GPU runs and `/check verify`.
 ### Step 5 verify (2026-11-29, `/check verify tracer bullet`): PASS
 - All 14 ACs met with evidence from the GPU run artifacts and the fast gates (ruff passed, pytest 133 passed). Ticked scope `Verify it` and the steps in `verify.md`.
 - Fragile, for review: the S6 neighbourhood covered about 1.6 million of about 3 million voxels (single) because the tiny model's WT is far too large; TTA timing about 14x.

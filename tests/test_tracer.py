@@ -153,3 +153,145 @@ def test_make_table_paired_line_with_enough_patients():
     n, mean_d, ci, p = make_table.paired_wt(pd.DataFrame(rows), 200, 2026)
     assert n == 6 and mean_d == pytest.approx(0.1)
     assert ci[0] == pytest.approx(0.1) and ci[1] == pytest.approx(0.1) and 0 < p < 1
+
+
+# ---- gaps filled by /test (2026-11-29); each test names the AC it covers ----
+
+def _copy_run(world, tmp_path, name="a"):
+    import shutil
+    d = tmp_path / f"copy-{name}"
+    shutil.copytree(world["out"] / name, d)
+    return d
+
+
+def _edit_run_json(d, **fields):
+    rec = json.loads((d / "run.json").read_text())
+    rec.update(fields)
+    (d / "run.json").write_text(json.dumps(rec))
+
+
+def test_keyboard_interrupt_marks_the_run_interrupted(world, monkeypatch):
+    """covers: AC-11"""
+    def stop(*a, **k):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(run_tracer, "pipeline", stop)
+    assert world["run"]("ctrl-c") == 130
+    rec = json.loads((world["out"] / "ctrl-c" / "run.json").read_text())
+    assert rec["status"] == "interrupted" and rec["reason"] == "KeyboardInterrupt"
+    assert rec["wall_time_s"] is not None
+
+
+def test_any_other_error_fails_the_run_with_its_reason(world, monkeypatch):
+    """covers: AC-11"""
+    def boom(*a, **k):
+        raise RuntimeError("boom\nsecond line")
+
+    monkeypatch.setattr(run_tracer, "pipeline", boom)
+    assert world["run"]("boom") == 1
+    rec = json.loads((world["out"] / "boom" / "run.json").read_text())
+    assert rec["status"] == "failed" and rec["reason"] == "RuntimeError: boom"
+
+
+def test_missing_data_folder_setting_exits_before_writing(world, monkeypatch, tmp_path):
+    """covers: AC-11"""
+    monkeypatch.setattr(run_tracer, "brats_data_dir", lambda: None)
+    out = tmp_path / "res"
+    code = run_tracer.main(["--run-name", "x", "--splits", str(world["splits"]),
+                            "--out", str(out), "--device", "cpu"])
+    assert code == 1 and not out.exists()
+
+
+def test_missing_input_file_exits_before_writing(world, tmp_path):
+    """covers: AC-11"""
+    import shutil
+    data = tmp_path / "data"
+    shutil.copytree(world["data"], data)
+    (data / VAL[0] / f"{VAL[0]}-t2f.nii.gz").unlink()
+    out = tmp_path / "res"
+    code = run_tracer.main(["--run-name", "x", "--data-dir", str(data), "--splits",
+                            str(world["splits"]), "--out", str(out), "--device", "cpu"])
+    assert code == 1 and not out.exists()
+
+
+def test_check_fails_a_run_that_is_not_ok(world, tmp_path):
+    """covers: AC-13"""
+    d = _copy_run(world, tmp_path)
+    _edit_run_json(d, status="failed", reason="NonFiniteLoss: x")
+    assert check_tracer.check_run(d, world["splits"]) == [
+        "status is 'failed', reason 'NonFiniteLoss: x'"]
+    assert check_tracer.main([str(d), "--splits", str(world["splits"])]) == 1
+
+
+def test_full_check_needs_a_learning_signal(world, tmp_path):
+    """covers: AC-2, AC-13 (skipped by --structure-only)"""
+    d = _copy_run(world, tmp_path)
+    _edit_run_json(d, loss_first_mean=1.0, loss_last_mean=1.0)
+    problems = check_tracer.check_run(d, world["splits"])
+    assert any("no learning signal" in p for p in problems)
+    assert check_tracer.check_run(d, world["splits"], structure_only=True) == []
+
+
+def test_full_check_applies_the_memory_limit_on_cuda_only(world, tmp_path):
+    """covers: AC-2, AC-13"""
+    d = _copy_run(world, tmp_path)
+    _edit_run_json(d, loss_first_mean=2.0, loss_last_mean=1.0, device="cuda",
+                   peak_reserved_train_mib=3600.0)
+    assert any("peak reserved" in p for p in check_tracer.check_run(d, world["splits"]))
+    _edit_run_json(d, peak_reserved_train_mib=54.0)
+    assert check_tracer.check_run(d, world["splits"]) == []
+    _edit_run_json(d, device="cpu", peak_reserved_train_mib=None)
+    assert check_tracer.check_run(d, world["splits"]) == []
+
+
+def test_compare_treats_nan_as_equal_to_nan_only():
+    """covers: AC-12"""
+    nan = float("nan")
+    assert check_tracer._max_abs_diff([nan, 1.0], [nan, 1.0]) == 0.0
+    assert check_tracer._max_abs_diff([nan, 1.0], [0.5, 1.0]) == float("inf")
+    assert check_tracer._max_abs_diff([0.2, 0.5], [0.2, 0.25]) == pytest.approx(0.25)
+
+
+def test_compare_fails_on_a_different_config(world, tmp_path):
+    """covers: AC-12"""
+    d = _copy_run(world, tmp_path, "b")
+    _edit_run_json(d, config_hash="0" * 64)
+    problems, _ = check_tracer.compare_runs(world["out"] / "a", d)
+    assert "config_hash differs" in problems
+
+
+def test_make_table_refuses_a_run_that_is_not_ok(world, tmp_path):
+    """covers: AC-9"""
+    d = _copy_run(world, tmp_path)
+    _edit_run_json(d, status="failed")
+    out = tmp_path / "t.tex"
+    assert make_table.main([str(d), "--out", str(out)]) == 1 and not out.exists()
+
+
+def test_table_counts_the_two_empty_rules_apart_and_dashes_undefined_means():
+    """covers: AC-9"""
+    rows = []
+    for mode in ("single", "tta"):
+        for region, ge, pe in (("WT", False, False), ("TC", True, False), ("ET", True, True)):
+            rows.append({"case_id": "c", "patient_id": "p", "mode": mode, "region": region,
+                         "dice": 0.5, "gt_empty": ge, "pred_empty": pe,
+                         "auroc": float("nan"), "auroc_undefined": True})
+    cost = pd.DataFrame([{"mode": m, "wall_s": 1.0, "peak_alloc_mib": float("nan")}
+                         for m in ("single", "tta")])
+    s = make_table.summarise(pd.DataFrame(rows), cost)
+    assert s["single"]["one_empty"] == 1 and s["single"]["both_empty"] == 1
+    assert s["tta"]["undef_WT"] == 1
+    paired = make_table.paired_wt(pd.DataFrame(rows), 100, 0)
+    tex = make_table.render(s, paired, 1)
+    assert "-- (1 undefined)" in tex  # every AUROC undefined: a dash, not NaN
+    assert "Peak GPU memory (MiB) & -- & --" in tex  # CPU: no memory number
+    assert "$n = 0$" in tex and "nan" not in tex.lower()
+
+
+def test_cpu_timing_reports_no_memory():
+    """covers: AC-8"""
+    import math
+
+    import torch
+    out, sec, peak = run_tracer.timed(lambda: 42, torch.device("cpu"))
+    assert out == 42 and sec >= 0 and math.isnan(peak)
