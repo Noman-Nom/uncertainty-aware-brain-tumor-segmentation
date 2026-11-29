@@ -1,10 +1,10 @@
 # experiments/
 
 ## Overview
-Code for all thesis experiments: data audit, splits, training, uncertainty, evaluation. Nothing is built yet (milestone 2 starts it). The pipeline these folders implement is in `docs/architecture/system-overview.md` (stages S0 to S10).
+Code for all thesis experiments: data audit, splits, training, uncertainty, evaluation. Built so far: `common/` (except `uncertainty.py` and `training.py`), `0000-data-audit`, `0001-splits` (spec 0002, ported from qarar-research 62caa5e) and `0006-literature`. The pipeline these folders implement is in `docs/architecture/system-overview.md` (stages S0 to S10).
 
 ## Stack
-Python 3.12, PyTorch, MONAI, NiBabel, NumPy, SciPy, pandas (proposed in ADR 0001, not installed). 4 GB GPU: patch training, batch size 1, mixed precision. Versions get pinned in `uv.lock` at the repo root once ADR 0001 is accepted.
+Python 3.12, PyTorch, MONAI, NiBabel, NumPy, SciPy, pandas (ADR 0001, installed; versions in `uv.lock`). 4 GB GPU: patch training, batch size 1, mixed precision. Versions get pinned in `uv.lock` at the repo root once ADR 0001 is accepted.
 
 ## Planned folders
 
@@ -24,14 +24,20 @@ Folder numbers are build order. Each folder holds its scripts, one config, and a
 ## Planned shared code (`common/`)
 - `data.py` loaders, transforms, and the **one** label and channel mapping (from the S0 audit, checked by a test)
 - `seed.py` one function that sets all seeds
-- `model.py` the compact 3D U-Net and sliding-window prediction
+- `model.py` the compact 3D U-Net, sliding-window `predict_probs` (probabilities, for TTA) and `predict` (threshold)
+- `cache.py` the float16 preprocessed cache; `check_cache` refuses the test split
+- `training.py` deferred to Step 5 (spec 0002, decision 1)
 - `uncertainty.py` flip TTA (T = 8), entropy, variance, single-pass confidence
 - `metrics.py` Dice, sensitivity, HD95, AUROC/AUPRC, filtered Dice, ECE; empty-mask rules defined once here
 - `stats.py` bootstrap CI, paired Wilcoxon with effect size, Spearman with CI
 - `runlog.py` load config, config hash, git commit, library versions, write `run.json`
 
 ## Commands
-Not created yet. Each experiment documents three lines in its script docstring and here: run, check, regenerate table.
+Each experiment documents run, check and (later) regenerate table in its script docstring and here.
+- S0 audit (slow, human): `uv run python experiments/0000-data-audit/audit.py` then `.../summarize.py`. Check (fast): `uv run python experiments/0000-data-audit/check_audit.py [<data dir>]`
+- S1 split (human, after the audit): `uv run python experiments/0001-splits/make_splits.py`. Check: `uv run python experiments/0001-splits/check_splits.py`; reproduce with `--out /tmp/splits.csv` then `check_splits.py --compare /tmp/splits.csv`
+- Every writer calls `common.data.assert_writable_output` first, so nothing is ever written under `BRATS_DATA_DIR`.
+- `common/metrics.py` `HD95_EMPTY_MM` stays `None` until set from our audit's `summary.md` ("HD95 empty penalty").
 
 ## Conventions
 - One config file per experiment; seeds set in one function. Proposed format: TOML (`config.toml`, read with the standard library `tomllib`, so no extra package) instead of the earlier `config.yaml` idea. Settled by ADR 0001 (status Proposed).

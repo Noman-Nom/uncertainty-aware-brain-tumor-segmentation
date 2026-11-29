@@ -1,9 +1,16 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Literature map done (Step 3); next is porting the data layer (Step 4)
+**Current phase:** Step 4 code done on `feat/port-data-layer` (spec 0002); waiting for the human's audit run (part B), then the split
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 4: data layer port, code part (2026-11-29, branch `feat/port-data-layer`, spec `docs/specs/thesis/0002-port-data-layer/`)
+- Ported from qarar-research 62caa5e: `common/` data, metrics, model, seed, runlog, stats, cache; `0000-data-audit` (audit, check_audit, summarize); `0001-splits` (make_splits, check_splits); tests adapted. Exact change table in the spec. Acknowledgement owed in Step 8.
+- Our names: T1n, T1c, T2w, T2f; `case_id`, `patient_id`, `split`. Sibling numbers removed (373.13 mm, 1251 cases, FLAIR flag 0.9).
+- New: no-write guard `assert_writable_output` used by every writer, `tests/test_no_write.py` (read-only toy folder + guard), `test_common_cache.py`, `test_audit.py`, `predict_probs` for TTA, `image_diagonal_mm`, `hd95_penalty` in summarize.
+- Gates (AI): `ruff check .` all passed; `pytest -q` 96 passed, 1 skipped (no splits.csv yet), 3 deselected; `check_audit.py` OK on the toy case and on 3 real cases (smoke only, not dataset facts).
+- AI defaults, human may override: (1) `training.py` deferred to Step 5 (tied to sibling strategies, only tested through sibling 0003 scripts); (2) split seed 2026, 70/15/15 by patient; (3) strata = WT volume tertile x any empty ET (sibling's method, not its result); (4) normalisation without clipping (our S2; sibling clipped 0.5/99.5); (5) HD95 penalty = diagonal of the uncropped grid with n x spacing, set only from our audit, and the code raises while it is unset; (6) splits.csv holds IDs, split and stratum only; (7) audit column `source` instead of `split`; (8) `data/manifest.csv` with sha256 deferred to before the first Kaggle upload; (9) no /scope or /architect skill run, the kickoff listed the modules.
+
 ### Step 3: literature map (2026-11-29, on `main`, spec `docs/specs/thesis/0001-literature-map/`)
 - Ported `experiments/0006-literature/fetch_papers.py` and `tests/test_fetch_papers.py` from qarar-research 62caa5e (ADR 0003). Edits: header line, generic User-Agent, docstring example, three lines wrapped for ruff. Gates: ruff passed, `pytest -q` 11 passed, 3 deselected.
 - 6 OpenAlex searches (25 each, from 2016) gave 137 candidates. 10 PDFs were fetched (8 through the script, 3 arXiv copies by hand-run curl; 1 failed and 1 was not a PDF) into `~/literature-pdfs`.
@@ -69,11 +76,10 @@
 - Nothing.
 
 ## Next
-- Step 4 must add: the no-write test for `BRATS_DATA_DIR`, the image diagonal in mm from our audit (HD95 penalty), our split seed and the stratification rule.
+- **Human, Step 4 part B** (commands in `docs/specs/thesis/0002-port-data-layer/verify.md`): run `audit.py` (10 to 25 min) and `summarize.py`, paste the `## train` section; then the AI fills `data/DATA.md` and `HD95_EMPTY_MM`; then run `make_splits.py` and `check_splits.py`, the AI commits `data/splits/splits.csv`, and the PR is opened.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
 - Human or a later chat: open the official BraTS 2023 evaluation code and look for an empty-mask HD95 rule (record only; the protocol stays frozen).
-- Step 4: port the data layer.
 - Supervisor reads the proposal.
 - Milestone 2: tracer bullet (environment, tiny end to end run).
 

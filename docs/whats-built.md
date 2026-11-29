@@ -1,6 +1,6 @@
 # What's built
 
-**Last updated:** 2026-11-29, Step 3 literature map
+**Last updated:** 2026-11-29, Step 4 data layer port (code part)
 **Last full check:** the proposal builds with `latexmk -xelatex` to 7 pages. Fast gates pass: `ruff check .`, `pytest -q` (2 passed, 3 slow deselected); slow env tests 3 passed (human). pytest 11 passed after the Step 3 port. Citations verified (Step 3, `docs/literature/index.md`). Not run: CI, any experiment.
 
 | # | Feature | Status | What it gives you |
@@ -10,6 +10,7 @@
 | A3 | Workflow port | done (docs only) | Four tool skills, ADR 0003 accepted, method guide, kickoff prompt `docs/setup/kickoff-prompt.md`, sibling lessons in `experiments/AGENTS.md` |
 | C | Python environment | done, all tests pass | uv env from `uv.lock`, ruff and pytest config, `tests/test_env_smoke.py` |
 | D | Literature map | done | `experiments/0006-literature/fetch_papers.py` (OpenAlex, logged), 19 refs checked, 4 added, notes in `docs/literature/review-notes.md`, revised gap |
+| E | Data layer (S0, S1, S2 code) | code and fast tests done; audit and split not run | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
 | B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup
@@ -25,3 +26,8 @@ Checked: CUDA available and `sm_75` in the arch list on the Quadro T2000 (driver
 
 ## D. Literature map (spec 0001, ADR 0003)
 Search: `uv run python experiments/0006-literature/fetch_papers.py search "<query>" --limit 25`. Download: `... download --ids W...`. Each search appends to `docs/literature/search-log.csv` and `candidates.csv`; PDFs go to `~/literature-pdfs` (never git). Test: `tests/test_fetch_papers.py` (9 tests, no network).
+
+## E. Data layer (spec 0002, ported from qarar-research 62caa5e)
+Audit (human, slow): `uv run python experiments/0000-data-audit/audit.py && uv run python experiments/0000-data-audit/summarize.py`. Split (human, after the audit): `uv run python experiments/0001-splits/make_splits.py && uv run python experiments/0001-splits/check_splits.py`.
+Fast gates 2026-11-29: ruff all passed; pytest 96 passed, 1 skipped (`test_committed_split_has_no_leakage`, waits for `splits.csv`), 3 slow deselected; `check_audit.py` OK on the toy case and 3 real cases.
+Not yet: the full audit, `data/splits/splits.csv`, `HD95_EMPTY_MM` (None, raises until set), DATA.md numbers, `training.py` (Step 5), `uncertainty.py` (Step 5).
