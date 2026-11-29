@@ -37,7 +37,7 @@ Specs live in `docs/specs/thesis/NNNN-title/` (`index.md` is the build spec, `ve
 - **Never fabricate or round up results.** If a run did not happen or failed, say so.
 - **No data leakage.** Splits are fixed by code and checked by a test. Group cases by patient ID from the audit (`BraTS-GLI-<patient>-<timepoint>`; some patients have several timepoints). Never split by case, slice or patch.
 - **Labels and channel order come from the audit.** One explicit mapping in `experiments/common/data.py`, checked by a test. Never assume BraTS 2023 IDs or modality order match other BraTS years.
-- **The evaluation protocol is fixed before test results are seen** (proposal Table 2). Thresholds, the neighbourhood radius and model selection use validation data only. The frozen protocol is tagged in git before the test set is run.
+- **The evaluation protocol is fixed before test results are seen** (proposal Table 2). Thresholds and model selection use validation data only. The neighbourhood radius is fixed in advance, not tuned: 5 voxels primary, 2 and 10 as sensitivity only (decided 2026-11-29). The frozen protocol is tagged in git before the test set is run.
 - **Fair comparison.** TTA and the single-pass baseline use the same checkpoint, patients, metrics and seeds. Claim a benefit only if a paired test supports it.
 - **Separate theses.** A sibling thesis in the same lab shares the supervisor, dataset and hardware. No code, results or checkpoints move between the two repos without an ADR and an acknowledgement in the thesis.
 - **No new infrastructure, framework, dataset or paid service without an ADR first.** Propose, do not install.

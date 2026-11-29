@@ -1,28 +1,34 @@
-# 0002. Compute budget: laptop first, cloud GPU only by a later decision
+# 0002. Compute budget: laptop for development and RQ5 cost, Kaggle for full runs
 
-**Date**: 2026-11-25
-**Status**: Proposed (the human decides; nothing is set up)
+**Date**: 2026-11-25 (proposed), revised and accepted 2026-11-29
+**Status**: Accepted 2026-11-29 by the human, in revised form (kickoff Step 1: "Kaggle for full runs now"). The 2026-11-25 draft said "laptop first, Kaggle only by a later decision"; the human chose to name Kaggle now instead.
 
 ## Summary
 
-All development, tests, the tracer bullet and the GPU memory test run on the laptop (4 GB VRAM). Full training on about 875 training cases (70 % of 1,251) and TTA inference with 8 passes on about 190 test cases may be too slow there. If the memory test or a timed pilot shows that, we may move full runs to a free cloud GPU (Kaggle) by **accepting this ADR or a revision of it**, not by hand.
+Code, tests, the tracer bullet, the GPU memory test, pilot timing and every RQ5 cost number run on the laptop (4 GB VRAM). Full training (about 70 % of the 1,251 case folders; the exact count comes from our audit) and full TTA inference with 8 passes run on a Kaggle GPU, with the same code, seed, config and `run.json`.
 
 ## Context
 
-- Hardware rule in `AGENTS.md`: everything must fit the laptop unless an ADR says otherwise.
-- RQ5 measures the cost of TTA on a 4 GB GPU. So **cost numbers for RQ5 must come from the laptop** even if training runs elsewhere. Otherwise RQ5 answers a different question.
-- A sibling thesis in the same lab already trains on Kaggle. Both theses may use one Kaggle account, and then the free weekly GPU quota is **shared**. Confirm which account each thesis uses before planning runs, so one thesis does not starve the other.
-- Not measured yet: epoch time on the laptop, peak memory at each patch size, TTA time per case.
+- Hardware rule in `AGENTS.md`: everything must fit the laptop unless an ADR says otherwise. This ADR is that exception, for full runs only.
+- RQ5 measures the cost of TTA on a 4 GB GPU. So **cost numbers for RQ5 must come from the laptop** even though training runs on Kaggle. Otherwise RQ5 answers a different question.
+- The Kaggle account and its free weekly GPU quota are **shared** with the sibling thesis `qarar-research`. The sibling reported using about 30 h a week. That is the sibling's own report, not measured here.
+- Not measured yet: epoch time on the laptop and on Kaggle, peak memory at each patch size, TTA time per case.
 
-## Decision (proposed)
+## Decision
 
 1. Laptop for: code, fast tests, tracer bullet, GPU memory test, pilot timing, and every RQ5 cost measurement.
-2. After the pilot timing, write the measured numbers here and decide:
-   - laptop is enough, or
-   - full training and test inference move to Kaggle, with the same code, seed, config and `run.json`, and with the GPU type recorded per run.
-3. Checkpoints are trained in one place per run. A run is never split across machines without a resume test.
+2. Kaggle for: full training and full TTA inference (validation and the single test run).
+3. Pilot timing (laptop and Kaggle) is written into this ADR once measured, so the GPU-hour plan rests on our own numbers.
+4. Before each Kaggle run, the AI states the expected GPU hours, and the human checks them against the shared quota.
+5. Each Kaggle run has a `KAGGLE.md` runbook that pins the git commit, and `run.json` records the GPU name and driver.
+6. A checkpoint is trained in one place per run. A run is never split across machines without a resume test.
+
+## Gate
+
+**No BraTS data goes to Kaggle until the data-use terms are confirmed in `data/DATA.md`.** On 2026-11-29 those terms are "to confirm" (Step 1, decision 6). A private Kaggle copy made for the sibling already exists on the shared account. Whether this thesis may use it is part of the same question.
 
 ## Consequences
 - Every `run.json` records the GPU name and driver.
 - The thesis states where training ran and where cost was measured.
-- If Kaggle is used: data terms for uploading BraTS to Kaggle must be checked first (`data/DATA.md`), and the Kaggle dataset stays private.
+- The Kaggle dataset stays private.
+- Kaggle runs compete with the sibling's runs for one weekly quota, so the two plans must be coordinated.
