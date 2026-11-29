@@ -5,7 +5,8 @@
 --structure-only is for quick and synthetic runs. It keeps the checks on the files and the case
 lists, and skips the checks that only a full run can pass: not quick, 10 val points, the sanity
 floor (AC-17), the full counts (886 train, 168 selection, 184 x 3 = 552 metric rows), the match
-with the memory test, and the training length rule.
+with the memory test, and the training length rule. The best checkpoint checks (best score, tie
+rule, best.pt iteration, no orphan) run in both modes.
 Exit 0 PASS, 1 FAIL.
 """
 import argparse
@@ -22,10 +23,36 @@ sys.path.insert(0, str(HERE))
 from common import cache  # noqa: E402
 from common.data import REGIONS, patient_of, split_cases  # noqa: E402
 from common.runlog import load_config, load_run  # noqa: E402
-from train import N_VAL_POINTS, check_config, n_cache_cases  # noqa: E402
+from train import N_VAL_POINTS, check_config, load_checkpoint, n_cache_cases  # noqa: E402
 
 N_TRAIN, N_SELECT, N_VAL = 886, 168, 184  # our split (spec 0004, AC-8, AC-15)
 SCORE_FLOOR = 0.50  # AC-17, a pipeline check, not a target
+
+
+def check_best(run_dir, rec):
+    """AC-11 and AC-12: the selection is exactly the strict maximum rule, best.pt holds it, and
+    no orphan best.pt was found by a resume."""
+    p = []
+    history = rec.get("val_history") or []
+    if history:
+        top = max(v["score"] for v in history)
+        first = next(v["iteration"] for v in history if v["score"] == top)
+        if rec.get("best_score") != top:  # exact: both are the same float
+            p.append(f"best_score {rec.get('best_score')} is not the highest val score {top}")
+        if rec.get("best_iteration") != first:
+            p.append(f"best_iteration {rec.get('best_iteration')} is not {first}, the first "
+                     "val point with the highest score (a tie keeps the earlier)")
+    best_pt = run_dir / "checkpoints" / "best.pt"
+    if best_pt.is_file():
+        b_it = load_checkpoint(best_pt)["iteration"]
+        if b_it != rec.get("best_iteration"):
+            p.append(f"best.pt holds iteration {b_it}, not best_iteration "
+                     f"{rec.get('best_iteration')}")
+    for o in rec.get("orphans") or []:
+        if o.get("kind", "orphan") == "orphan":  # an entry without a kind predates task 11a
+            p.append(f"a resume found an orphan best.pt (iteration {o.get('iteration')}, kept "
+                     f"as {o.get('file')})")
+    return p
 
 
 def check_run(run_dir, cache_dir=None, structure_only=False):
@@ -48,6 +75,7 @@ def check_run(run_dir, cache_dir=None, structure_only=False):
     for name in ("best.pt", "last.pt"):
         if not (run_dir / "checkpoints" / name).is_file():
             p.append(f"no checkpoints/{name}")
+    p += check_best(run_dir, rec)
 
     # case lists against splits.csv (no leakage, AC-8)
     split_of = {}

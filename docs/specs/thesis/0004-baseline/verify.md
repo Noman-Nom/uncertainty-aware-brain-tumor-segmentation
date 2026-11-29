@@ -85,3 +85,14 @@ Milestone 3 runs on Kaggle by `KAGGLE.md`, only after the three gates in `index.
 - [ ] Resume of a resume keeps every `orphans` entry; stale `checkpoints/*.tmp` are gone after a resume → AC-12
 - [ ] `check_baseline.py` fails a run whose `best_iteration` is not the first val point with the top score → AC-18
 - [ ] A quick run still refuses `grad_clip = 0` and a config file with `val_every x 10 != iterations` → AC-9
+
+### Build notes for task 11a (2026-11-30, `/develop baseline`, branch `feat/baseline-best-order`)
+Each spec update check above now has a fast CPU test in `tests/test_baseline_train.py`:
+- Write order `val_log.csv`, `last.pt`, `best.pt`, `run.json` at a val point: `test_write_order_at_a_val_point` → AC-11
+- Crash after `last.pt`, before `best.pt`: `test_resume_rebuilds_best_from_last` (weights, iteration, score and config hash equal to `last.pt`; stale `best.pt.tmp` deleted), `test_resume_after_the_rebuild_finishes_and_passes` → AC-12
+- `best.pt` older than a best `last.pt`: `test_resume_rebuilds_an_older_best` → AC-12
+- Crash before `last.pt`: `test_a_crash_before_last_leaves_best_alone` (`best.pt` byte for byte unchanged, no `orphans`) → AC-12
+- Planted orphan: `test_resume_keeps_an_orphan_best` (renamed, `kind: orphan` then `kind: best_from_last`, the check fails with the orphan reason) → AC-12, AC-18
+- Resume of a resume: `test_a_resume_of_a_resume_carries_the_orphans` → AC-12
+- Check failures: `test_check_best_finds_a_score_that_is_not_the_highest`, `..._a_broken_tie`, `..._a_best_pt_of_another_iteration`, `test_check_best_fails_an_orphan` (also an old entry without a `kind`); `test_check_best_passes_the_happy_run` → AC-18
+- Gates: ruff passed; pytest 263 passed, 3 deselected. No GPU step is needed for 11a: the change is file order and bookkeeping, fully covered on CPU.

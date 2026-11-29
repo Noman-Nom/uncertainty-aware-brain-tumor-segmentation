@@ -324,6 +324,10 @@ def last_state(trainer, chash, best, score):
             "rng": rng_states()}
 
 
+def best_state(model_state, iteration, chash, score):
+    return {"model": model_state, "iteration": iteration, "config_hash": chash, "score": score}
+
+
 def train(cfg, rec, run_dir, cdir, device, state=None):
     """The training loop with validation, checkpoints and the AC-11 write order. state: a
     loaded last.pt to resume from, else None."""
@@ -368,13 +372,16 @@ def train(cfg, rec, run_dir, cdir, device, state=None):
                     point["seconds"] = time.perf_counter() - v0
                     write_rows(run_dir / "val_log.csv", VAL_LOG_COLUMNS,
                                read_rows(run_dir / "val_log.csv") + rows)
-                    if best["score"] is None or point["score"] > best["score"]:  # tie: earlier
+                    # AC-11 order: val_log.csv, last.pt, best.pt, run.json, so best.pt is
+                    # never newer than last.pt and a resume can rebuild it (AC-12)
+                    improved = best["score"] is None or point["score"] > best["score"]
+                    if improved:  # a tie keeps the earlier point
                         best = {"score": point["score"], "iteration": it}
-                        _atomic_save({"model": model.state_dict(), "iteration": it,
-                                      "config_hash": chash, "score": point["score"]},
-                                     ckpt / "best.pt")
                     _atomic_save(last_state(trainer, chash, best, point["score"]),
                                  ckpt / "last.pt")
+                    if improved:
+                        _atomic_save(best_state(model.state_dict(), it, chash, point["score"]),
+                                     ckpt / "best.pt")
                     rec.update(val_history=[*rec.data["val_history"], point],
                                best_iteration=best["iteration"], best_score=best["score"],
                                final_score=point["score"], skipped_steps=trainer.skipped_steps)
@@ -505,6 +512,9 @@ def prepare_resume(args):
     if reason:
         print(f"FAIL: resume refused: {reason}")
         return 2
+    ckpt = run_dir / "checkpoints"
+    for tmp in ckpt.glob("*.tmp"):  # a save cut off before its rename
+        tmp.unlink()
     state = load_checkpoint(last)
     k = int(state["iteration"])
     commit = git_info()[0]
@@ -514,17 +524,22 @@ def prepare_resume(args):
     kept_val, cut_val = cut_rows(run_dir / "val_log.csv", VAL_LOG_COLUMNS, k)
     seconds = {p["iteration"]: p.get("seconds") for p in old.get("val_history") or []}
     history = history_from_val_log(kept_val, seconds)
-    orphans = list(old.get("orphans") or [])
-    best_pt = run_dir / "checkpoints" / "best.pt"
-    if best_pt.is_file():
-        b_it = int(load_checkpoint(best_pt)["iteration"])
-        if b_it > k:  # written after last.pt: keep the weights under another name
-            name = f"best_orphan_{b_it}.pt"
-            os.replace(best_pt, best_pt.with_name(name))
-            # the best.pt it overwrote is gone, so the next val point writes a new best.pt
-            orphans.append({"file": name, "iteration": b_it, "resumed_from": k,
-                            "best_reset_from": state["best_iteration"]})
-            state["best_score"], state["best_iteration"] = None, None
+    orphans = list(old.get("orphans") or [])  # carried across every resume
+    best_pt = ckpt / "best.pt"
+    b_it = int(load_checkpoint(best_pt)["iteration"]) if best_pt.is_file() else None
+    if b_it is not None and b_it > k:
+        # cannot happen with the AC-11 order; keep the weights, the check fails the run
+        name = f"best_orphan_{b_it}.pt"
+        os.replace(best_pt, best_pt.with_name(name))
+        orphans.append({"kind": "orphan", "file": name, "iteration": b_it})
+        print(f"WARNING: best.pt (iteration {b_it}) is newer than last.pt ({k}); kept as {name}")
+        b_it = None
+    if state["best_iteration"] == k and (b_it is None or b_it < k):
+        # a crash between the last.pt and best.pt writes: last.pt holds the best weights
+        _atomic_save(best_state(state["model"], k, old["config_hash"], state["best_score"]),
+                     best_pt)
+        orphans.append({"kind": "best_from_last", "iteration": k})
+        print(f"rebuilt best.pt from last.pt (iteration {k})")
     entry = {"from_iteration": k, "utc": datetime.now(UTC).isoformat(timespec="seconds"),
              "previous_status": old["status"], "git_commit": commit,
              "commit_changed": commit != old["git_commit"], "cut_train_rows": cut_train,
