@@ -1,9 +1,17 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 5 tracer bullet built on branch `feat/tracer-bullet` (PR open); next: the human runs the two GPU runs in `docs/specs/thesis/0003-tracer-bullet/verify.md`
+**Current phase:** Step 5 tracer bullet built and GPU checked (PR #5 open); next: optional `/check verify`, `/test`, `/check review`, then the human merges PR #5
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 5 GPU runs (2026-11-29, the human, laptop, commit 24fec22, clean tree)
+- `run_tracer.py` gpu-a and gpu-b: both `OK`, Quadro T2000 with Max-Q Design, wall time 66 s and 60 s (limit 600 s).
+- `check_tracer.py gpu-a --compare gpu-b`: PASS, **exactly equal** (every max abs difference 0: loss, Dice, HD95, sensitivity, precision, AUROC, n_neigh, n_err). 0 skipped steps, no determinism warnings, same config hash.
+- Loss signal: first 25 step mean 1.552, last 25 step mean 0.947. Peak reserved GPU memory in training 54 MiB (limit 3500).
+- `make_table.py` wrote `writing/tables/0002-tracer-bullet.tex`; `latexmk -xelatex tracer.tex` built a 1 page PDF (warnings only: no author, rerun for labels). PDF and table are ignored by git.
+- Tracer table (plumbing, not a result, n = 2): Dice WT 0.182 single vs 0.193 TTA; WT error AUROC 0.709 vs 0.689; time per case 0.945 s single vs 13.136 s TTA; peak inference memory 120.5 MiB both.
+- Note for Step 7 (RQ5): TTA took about 14 times the single pass time for 8 passes. The timed call includes CPU flips and the float64 Welford update in `tta_probs`; move these to the GPU (or time only the passes) before any RQ5 number is reported. ADR 0002 pilot timing is NOT filled from this run (tiny model, not the thesis model).
+- Spec 0003 build plan task 9 ticked; scope row 2 `Build it` and all 4 milestones ticked. Feature stays in-progress (Beta: verify, test, review boxes open).
 ### Step 5 build: tracer bullet code (2026-11-29, branch `feat/tracer-bullet`, spec 0003)
 - New: `common/uncertainty.py` (8 flip TTA, streamed mean and variance, entropy, confidence gap), `common/training.py` (ported stripped from qarar-research 62caa5e: loop, loss, cycle, loss window, checkpoint, NaN guard; no resume), `common/metrics.py` gained `neighbourhood`, `auroc`, `error_detection`.
 - `experiments/0002-tracer-bullet/`: `config.toml`, `run_tracer.py`, `check_tracer.py` (`--compare`, `--structure-only`), `make_table.py`; `writing/tracer/tracer.tex`; `.gitignore` rule `writing/tracer/*.pdf`.
@@ -105,7 +113,8 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Human: run the Step 5 slow checks in `docs/specs/thesis/0003-tracer-bullet/verify.md` (two GPU runs, check, compare, table, PDF) and paste the last two lines of each; then `/check verify tracer bullet`, `/test`, `/check review`.
+- Optional before merge: `/check verify tracer bullet`, `/test tracer bullet`, `/check review`; then the human merges PR #5 and the AI checks every branch commit reached `main`.
+- Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
 - Human or a later chat: open the official BraTS 2023 evaluation code and look for an empty-mask HD95 rule (record only; the protocol stays frozen).

@@ -11,7 +11,7 @@
 | C | Python environment | done, all tests pass | uv env from `uv.lock`, ruff and pytest config, `tests/test_env_smoke.py` |
 | D | Literature map | done | `experiments/0006-literature/fetch_papers.py` (OpenAlex, logged), 19 refs checked, 4 added, notes in `docs/literature/review-notes.md`, revised gap |
 | E | Data layer (S0, S1, S2 code) | done: audit run, split committed, 99 tests pass | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
-| F | Tracer bullet (S0 to S9, tiny) | built, fast tests pass; GPU runs not yet done | `experiments/0002-tracer-bullet/` (run, check, table), `common/` training, uncertainty, error detection; spec 0003 (In Progress) |
+| F | Tracer bullet (S0 to S9, tiny) | built; GPU runs passed, two runs exactly equal (2026-11-29) | `experiments/0002-tracer-bullet/` (run, check, table), `common/` training, uncertainty, error detection; spec 0003 (In Progress) |
 | B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup
@@ -35,4 +35,4 @@ Part B 2026-11-29: audit 1,251 cases / 1,133 patients, one grid 240x240x155 at 1
 
 ## F. Tracer bullet (spec 0003)
 Run (slow, the human, laptop GPU, twice): `uv run python experiments/0002-tracer-bullet/run_tracer.py --run-name gpu-a` and `--run-name gpu-b`. Check: `uv run python experiments/0002-tracer-bullet/check_tracer.py results/0002-tracer-bullet/gpu-a --compare results/0002-tracer-bullet/gpu-b`. Table: `uv run python experiments/0002-tracer-bullet/make_table.py results/0002-tracer-bullet/gpu-a`, then `cd writing/tracer && latexmk -xelatex tracer.tex`.
-Outputs in `results/0002-tracer-bullet/<run>/`: `run.json`, `config.toml`, `train_log.csv`, `last.pt`, `metrics.csv` (case x mode x region: Dice, HD95, AUROC), `cost.csv`, `maps/<case>.npz`. Fast tests: `test_common_uncertainty.py`, `test_common_training.py`, `test_tracer.py`, plus error detection tests in `test_common_metrics.py`. GPU runs: not done yet.
+Outputs in `results/0002-tracer-bullet/<run>/`: `run.json`, `config.toml`, `train_log.csv`, `last.pt`, `metrics.csv` (case x mode x region: Dice, HD95, AUROC), `cost.csv`, `maps/<case>.npz`. Fast tests: `test_common_uncertainty.py`, `test_common_training.py`, `test_tracer.py`, plus error detection tests in `test_common_metrics.py`. GPU runs 2026-11-29 (human): gpu-a and gpu-b OK in 66 s and 60 s, exactly equal, peak reserved 54 MiB, 0 skipped steps, PDF built.

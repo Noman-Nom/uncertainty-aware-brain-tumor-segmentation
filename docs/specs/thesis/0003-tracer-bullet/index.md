@@ -176,7 +176,7 @@ Tracer Bullet order: the thinnest piece of each stage first, wired end to end on
 6. [x] `make_table.py` and `writing/tracer/tracer.tex`, plus a `.gitignore` rule for the tracer PDF and build files if none covers them. Satisfies **AC-9**, **AC-10**.
 7. [x] `check_tracer.py` with `--compare` and `--atol`, and its tests (a good synthetic run passes, a broken one fails, a test split case fails). Satisfies **AC-1**, **AC-12**, **AC-13**.
 8. [x] Docs: commands in `experiments/AGENTS.md` and the script docstrings, `docs/whats-built.md`, `context/progress-tracker.md`. Run the fast gates. Satisfies **AC-14**.
-9. [ ] You run the slow part (the AI prints the commands and waits for your last lines): two GPU runs with the same seed, `check_tracer.py` on each and `--compare`, then `make_table.py` and the tracer PDF build. Satisfies **AC-2**, **AC-8**, **AC-10**, **AC-12**, **AC-14**.
+9. [x] You run the slow part (the AI prints the commands and waits for your last lines): two GPU runs with the same seed, `check_tracer.py` on each and `--compare`, then `make_table.py` and the tracer PDF build. Satisfies **AC-2**, **AC-8**, **AC-10**, **AC-12**, **AC-14**.
 
 ## Consequences
 

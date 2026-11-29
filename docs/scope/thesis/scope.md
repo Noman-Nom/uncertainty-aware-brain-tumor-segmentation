@@ -42,11 +42,11 @@ Proves the question is worth asking and that one tiny pipeline runs end to end.
 **Spec:** [0003](../../specs/thesis/0003-tracer-bullet/index.md) · code in `experiments/0002-tracer-bullet/`, `experiments/common/` (training, uncertainty, metrics)
 
 - [x] Design it (spec): `/architect tracer bullet`
-- [ ] Build it: `/develop tracer bullet`
+- [x] Build it: `/develop tracer bullet`
   - [x] Shared pieces in `common/`: flip TTA and entropy, AUROC and neighbourhood, training loop (AC-2 to AC-5, AC-7)
   - [x] `run_tracer.py` with its synthetic end to end and determinism tests (AC-1 to AC-8, AC-11, AC-12)
   - [x] `make_table.py`, tracer PDF and `check_tracer.py` (AC-9, AC-10, AC-13)
-  - [ ] Your two GPU runs, compare, table and PDF (AC-2, AC-8, AC-10, AC-12, AC-14)
+  - [x] Your two GPU runs, compare, table and PDF (AC-2, AC-8, AC-10, AC-12, AC-14)
 - [ ] Verify it: `/check verify tracer bullet`
 - [ ] Test it: `/test tracer bullet`
 - [ ] Review it (fresh model): `/check review`
