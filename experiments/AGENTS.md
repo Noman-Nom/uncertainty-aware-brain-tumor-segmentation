@@ -18,6 +18,7 @@ Folder numbers are build order. Each folder holds its scripts, one config, and a
 | `0003-baseline` | S2, S3 (+ GPU memory test) | RQ1 | `memory_test.py`, `train.py` |
 | `0004-uncertainty` | S4, S5, S8 | RQ1, RQ5, inputs for RQ2 to RQ4 | `infer.py`, `make_table.py` |
 | `0005-error-detection` | S6, S7, S9 | RQ2, RQ3, RQ4 | `evaluate.py`, `stats.py`, `make_table.py` |
+| `0006-literature` | review tooling (ADR 0003) | literature map, not an RQ | `fetch_papers.py` (ported from qarar-research 62caa5e) |
 | later | MC dropout (only if time allows) | extension | new folder when built |
 
 ## Planned shared code (`common/`)

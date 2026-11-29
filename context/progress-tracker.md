@@ -1,9 +1,17 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Python environment built (Step 2 done); next is the literature map (Step 3)
+**Current phase:** Literature map done (Step 3); next is porting the data layer (Step 4)
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 3: literature map (2026-11-29, on `main`, spec `docs/specs/thesis/0001-literature-map/`)
+- Ported `experiments/0006-literature/fetch_papers.py` and `tests/test_fetch_papers.py` from qarar-research 62caa5e (ADR 0003). Edits: header line, generic User-Agent, docstring example, three lines wrapped for ruff. Gates: ruff passed, `pytest -q` 11 passed, 3 deselected.
+- 6 OpenAlex searches (25 each, from 2016) gave 137 candidates. 10 PDFs were fetched (8 through the script, 3 arXiv copies by hand-run curl; 1 failed and 1 was not a PDF) into `~/literature-pdfs`.
+- All 19 refs checked (`docs/literature/index.md`). The bib fields were right except mehta2022 (venue name fixed, DOI added). Sentences rewritten because the source did not support them: jungo2019 and nair2020 (uncertainty-error sentence), isensee2021 (wording), myronenko2019 ("BraTS 2018 winner"), and the dataset sentence (now `[CITE?]` for the official 2023 reference). 4 entries added with notes: jungo2020, wang2019brats, kahl2024values, shet2026goat. The proposal builds with 7 pages and 0 undefined citations.
+- Closest prior work: Jungo et al. 2020 (softmax vs sampling uncertainty on BraTS, subject level, no TTA) and Wang et al. 2019 (TTA beats a single prediction on BraTS). The gap is narrowed to the matched combination: flip TTA vs the same checkpoint's softmax, on BraTS 2023, with error detection and calibration, a paired patient-level test, and cost on 4 GB.
+- Owed answers: the official BraTS 2023 citation list was **not found** (to confirm, human). No official BraTS empty-mask HD95 rule was found, so the Step 1 protocol is unchanged and stated as our own rule.
+- AI defaults, human may override: (1) folder 0006 (next free number); (2) 25 results per query to save the shared OpenAlex budget; (3) the proposal's sentences were edited in place on `main`, but the "Gap addressed" callout was left unchanged because it still matches the revised gap; (4) entries with a minor field behind a login page count as verified, with that field named; (5) shet2026goat (a preprint) was added to refs.bib for the test-gate recheck; (6) no /scope run; the kickoff's literature steps were specific enough.
+
 ### Step 2: Python environment (2026-11-29, on `main`)
 - `pyproject.toml`, `.python-version` (3.12), `uv.lock` (46 packages), venv in `$HOME/.venvs/anit-thesis`.
 - Resolved: torch 2.15.0+cu132, MONAI 1.6.2, NiBabel 5.5.0, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.1; dev: pytest 9.2.0, ruff 0.17.6, hypothesis 6.170.24.
@@ -61,11 +69,11 @@
 - Nothing.
 
 ## Next
-- Step 3: literature map.
 - Step 4 must add: the no-write test for `BRATS_DATA_DIR`, the image diagonal in mm from our audit (HD95 penalty), our split seed and the stratification rule.
-- Step 3 must check: whether BraTS uses a fixed HD95 penalty for empty masks (unverified).
+- Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
+- Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
+- Step 4: port the data layer.
 - Supervisor reads the proposal.
-- Milestone 1: literature map (verify citations, confirm the gap).
 - Milestone 2: tracer bullet (environment, tiny end to end run).
 
 ## Blocked / waiting on supervisor
