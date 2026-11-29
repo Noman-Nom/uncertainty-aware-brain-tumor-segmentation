@@ -80,7 +80,8 @@ def summary_lines(df):
 
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "results/0000-data-audit")
-    df = pd.read_csv(out / "cases.csv", dtype={"patient_id": str, "timepoint": str})
+    df = pd.read_csv(out / "cases.csv",
+                     dtype={"patient_id": str, "timepoint": str, "problems": str})
     lines = summary_lines(df)
     (out / "summary.md").write_text("# S0 data audit summary\n" + "\n".join(lines) + "\n")
     print("\n".join(lines))

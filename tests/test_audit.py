@@ -18,7 +18,9 @@ def load(name):
     return mod
 
 
-check_audit, summarize, audit = load("check_audit"), load("summarize"), load("audit")
+check_audit, summarize = load("check_audit"), load("summarize")
+# the module check_audit imported, so multiprocessing can pickle audit_case by name
+audit = importlib.import_module("audit")
 
 
 # covers: AC-1 (reader round trip, orientation, toy case with 10 NCR, 20 ED, 30 ET voxels)
@@ -62,3 +64,21 @@ def test_audit_main_refuses_output_inside_the_data_folder(tmp_path, monkeypatch)
     with pytest.raises(ValueError, match="read-only data folder"):
         audit.main()
     assert list(data.iterdir()) == []
+
+
+# covers: AC-1 end to end: audit main -> cases.csv -> summarize main, on synthetic cases, and
+# the column contract the split script reads.
+def test_audit_then_summarize_end_to_end(tmp_path, monkeypatch, synthetic_cases):
+    data, _, _, _ = synthetic_cases
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["audit.py", "--train", str(data), "--out", str(out),
+                                      "--workers", "1"])
+    audit.main()
+    cases = pd.read_csv(out / "cases.csv", dtype={"patient_id": str, "timepoint": str})
+    assert len(cases) == 4
+    assert {"source", "case_id", "patient_id", "timepoint", "ml_WT", "ET_empty"} <= set(cases)
+    monkeypatch.setattr(sys, "argv", ["summarize.py", str(out)])
+    summarize.main()
+    text = (out / "summary.md").read_text()
+    assert "## train: 4 cases, 4 patients" in text
+    assert "HD95 empty penalty: " in text and "(grid 40x40x40 at 1x1x1 mm)" in text

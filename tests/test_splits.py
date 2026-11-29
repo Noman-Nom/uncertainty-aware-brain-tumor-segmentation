@@ -51,6 +51,24 @@ def test_toy_split_keeps_patients_together_and_is_deterministic(tmp_path):
     assert sum(counts.values()) == 60
 
 
+# covers: AC-7. 300 patients, so every stratum has at least 20 and the per-stratum check runs.
+def test_per_stratum_check_runs_and_catches_a_skewed_stratum(tmp_path):
+    s = make_splits.make(toy_cases(tmp_path / "cases.csv", n_patients=300))
+    sizes = s.drop_duplicates("patient_id").stratum.value_counts()
+    assert (sizes >= check_splits.MIN_STRATUM).all(), sizes.to_dict()
+    check_splits.check(s, len(s))
+    # move test patients of one stratum to train and the same number of train patients of
+    # other strata to test: totals stay 70/15/15, but that stratum has no test patient left
+    stratum = sizes.index[0]
+    per = s.drop_duplicates("patient_id").set_index("patient_id")
+    moved = per[(per.stratum == stratum) & (per.split == "test")].index
+    back = per[(per.stratum != stratum) & (per.split == "train")].index[:len(moved)]
+    s.loc[s.patient_id.isin(moved), "split"] = "train"
+    s.loc[s.patient_id.isin(back), "split"] = "test"
+    with pytest.raises(AssertionError, match=stratum):
+        check_splits.check(s, len(s))
+
+
 def test_another_seed_gives_another_split(tmp_path):
     cases = toy_cases(tmp_path / "cases.csv")
     assert not make_splits.make(cases).split.equals(make_splits.make(cases, seed=1).split)

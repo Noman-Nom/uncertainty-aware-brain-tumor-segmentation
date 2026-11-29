@@ -29,5 +29,5 @@ Search: `uv run python experiments/0006-literature/fetch_papers.py search "<quer
 
 ## E. Data layer (spec 0002, ported from qarar-research 62caa5e)
 Audit (human, slow): `uv run python experiments/0000-data-audit/audit.py && uv run python experiments/0000-data-audit/summarize.py`. Split (human, after the audit): `uv run python experiments/0001-splits/make_splits.py && uv run python experiments/0001-splits/check_splits.py`.
-Fast gates 2026-11-29: ruff all passed; pytest 96 passed, 1 skipped (`test_committed_split_has_no_leakage`, waits for `splits.csv`), 3 slow deselected; `check_audit.py` OK on the toy case and 3 real cases.
+Fast gates 2026-11-29: ruff all passed; pytest 98 passed, 1 skipped (`test_committed_split_has_no_leakage`, waits for `splits.csv`), 3 slow deselected; `check_audit.py` OK on the toy case and 3 real cases.
 Not yet: the full audit, `data/splits/splits.csv`, `HD95_EMPTY_MM` (None, raises until set), DATA.md numbers, `training.py` (Step 5), `uncertainty.py` (Step 5).

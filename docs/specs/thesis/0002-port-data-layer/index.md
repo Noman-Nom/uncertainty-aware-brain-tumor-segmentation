@@ -36,7 +36,7 @@ Reuse the sibling's tested data code instead of writing it again. Adapt it to ou
 - **`training.py`**, deferred to the Step 5 tracer spec (see Decisions).
 
 ## Decisions (AI default, human may override)
-1. **`training.py` is deferred to Step 5.** It has 13 references to `missing` and `strategies`, and its only tests are the sibling's `test_baseline_*` files, which depend on their 0003 scripts. Porting it now would ship untested code. Step 5 ports it stripped, with a CPU toy test.
+1. **`training.py` is deferred to Step 5.** It has 13 references to `missing` and `strategies`, and its only tests are the sibling's `test_baseline_*` files, which depend on their 0003 scripts. Porting it now would ship untested code. Step 5 ports it stripped, with a CPU toy test. Note for Step 5: our `RunRecord` takes `extra_keys=` (and `defaults=`) where the sibling's took `keys=`, so the ported `training.py` calls change.
 2. **Split seed `2026`**, not the sibling's 42, so the split is independent. Fractions are 70/15/15 by patient, as in the proposal.
 3. **Stratification**: tertile of the patient's mean WT volume × "any case of the patient has an empty ET". That gives 6 strata, with rounding done per stratum. This is the sibling's rule, kept because it balances tumour size and empty-ET cases, which drive Dice and the empty-mask rule.
 4. **No clipping** in normalisation. Our S2 says plain z-score over non-zero voxels. The sibling clipped at 0.5/99.5. The option stays in the code but is off unless a later spec turns it on.

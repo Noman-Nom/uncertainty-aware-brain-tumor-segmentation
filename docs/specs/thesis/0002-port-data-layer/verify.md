@@ -7,7 +7,7 @@ Run from the repo root after `export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-th
 | AC | Check | Result 2026-11-29 |
 |---|---|---|
 | all | `uv run ruff check .` | All checks passed |
-| all | `uv run pytest -q` | 96 passed, 1 skipped (no `splits.csv` yet), 3 deselected |
+| all | `uv run pytest -q` | 98 passed, 1 skipped (no `splits.csv` yet), 3 deselected, 0 warnings |
 | AC-1 | `uv run python experiments/0000-data-audit/check_audit.py` | OK |
 | AC-1 | `uv run python experiments/0000-data-audit/check_audit.py "$BRATS_DATA_DIR"` (reads 3 cases) | OK. This is only a smoke check, not dataset facts |
 | AC-2 | `uv run pytest -q tests/test_common_data.py` | included above |
