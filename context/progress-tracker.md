@@ -1,9 +1,13 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 milestone 2b (task 11a) built on `feat/baseline-best-order`, PR open; next: merge it, then milestone 3 (`KAGGLE.md` and the Kaggle pilot) in a new chat
+**Current phase:** Step 6 milestone 2b merged (PR #8, 6f51419) and reviewed (Approve with nits); next: milestone 3 (`KAGGLE.md` and the Kaggle pilot) in a new chat
 **Last updated:** 2026-11-30
 
 ## Done
+### Step 6 milestone 2b review (2026-11-30, `/check review` on Sonnet, range 2913938..3e6549c): Approve with nits
+- 0 blockers, 0 major, 4 minor, 5 nits (`docs/reviews/2026-11-30-feat-baseline-best-order.md`). Minors: an orphan found when `last.pt` is not the best point leaves no `best.pt` (the check fails the run, so no wrong number escapes; untested); the older `best.pt` test keeps the same weights; no test that a resume from a `checkpoint_every` only `last.pt` leaves `best.pt` alone; `check_best` does not compare `best.pt`'s stored score or report a missing `best.pt` itself. Not fixed yet. The reviewer reran the 49 baseline tests: passed.
+- PR #8 merged as 6f51419; every branch commit is on `main` (checked). The scope row has no `Review it` box, so nothing ticked.
+- AI defaults, human may override: (1) skipped the "which model wrote this" question (your rule), author Opus, reviewer Sonnet; (2) reviewed the merged PR range, since the branch was already merged.
 ### Step 6 milestone 2b, task 11a: write order and best rebuild (2026-11-30, `/develop baseline`, branch `feat/baseline-best-order`)
 - `train.py`: at a val point the writes are `val_log.csv`, `last.pt`, `best.pt` (if improved), `run.json`, so `best.pt` is never newer than `last.pt`. `--resume` deletes stale `checkpoints/*.tmp`; rebuilds `best.pt` from `last.pt` when `last.pt` is the best point and `best.pt` is missing or older (`orphans` entry `{"kind": "best_from_last", "iteration": k}`); renames a `best.pt` newer than `last.pt` to `best_orphan_<it>.pt` (`{"kind": "orphan", "file", "iteration"}`) and keeps the best from `last.pt`. The old best score reset (`best_reset_from`) is gone. `orphans` are carried across resumes.
 - `check_baseline.py` `check_best`, in full and `--structure-only` mode: `best_score` equals the highest val score (exact), `best_iteration` is the first val point with it, `best.pt` holds `best_iteration`, no orphan entry (an entry without a `kind`, from the first milestone 2 build, counts as an orphan).
@@ -181,12 +185,12 @@
 - `writing/refs.bib` 19 entries, **all unverified**.
 
 ## In progress
-- PR #8 (`feat/baseline-best-order`, task 11a): open, waiting for your review and merge. PR body written directly, not via `/document pr` (AI default).
+- None.
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Human: review and merge the task 11a PR (`feat/baseline-best-order`).
+- Optional small fix PR for the 4 minors of the task 11a review (before or with milestone 3).
 - Then Step 6 milestone 3 (new chat): `KAGGLE.md` and the Kaggle pilot, once the three gates are open.
 - Human (milestone 3 setup): create a read only GitHub token for this repo (fine grained, Contents: read) and store it in Kaggle Secrets; the repo stays private (decided 2026-11-30, the human agreed to give access). `KAGGLE.md` will name the secret.
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
