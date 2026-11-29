@@ -1,7 +1,7 @@
 # 0001. Python environment: uv with a lockfile, Python 3.12, PyTorch, MONAI, NiBabel
 
 **Date**: 2026-11-25
-**Status**: Proposed (nothing installed; the human accepts or changes this before milestone 2)
+**Status**: Accepted 2026-11-29 by the human, as written (kickoff Step 1). Nothing installed yet; Step 2 builds it.
 
 ## Summary
 
@@ -15,7 +15,7 @@ A sibling thesis on the same machine already runs this setup (accepted there on 
 
 **To check at install time, not assumed here:** the exact torch, MONAI and NiBabel versions, the CUDA build of the torch wheel, and that the laptop driver supports it.
 
-## Decision (proposed)
+## Decision
 
 - `uv` with `pyproject.toml` and a committed `uv.lock`; `requires-python = ">=3.12,<3.13"`.
 - Runtime packages: `torch`, `monai`, `nibabel`, `numpy`, `scipy`, `pandas`. Dev group: `pytest`, `ruff`, `hypothesis` (already listed in `test-preferences.json`).

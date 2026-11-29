@@ -61,13 +61,15 @@ Example: for case `BraTS-GLI-00005-000` in the test split, S4 writes one row per
 
 A case ID is `BraTS-GLI-<patient>-<timepoint>`. Some patients have more than one timepoint (for example `BraTS-GLI-00008-000` and `BraTS-GLI-00008-001`). Splitting by case would put two scans of one patient in train and test, which is leakage. So:
 - S1 groups by `patient_id`; the split test fails if one patient appears in two splits.
-- Statistics are over **patients**. The S9 spec must fix how a patient with two test timepoints counts (proposed: average the patient's cases first, so each patient is one pair in the Wilcoxon test).
+- Statistics are over **patients**. A patient with two test timepoints counts once: each metric is averaged over the patient's cases first, so each patient is one TTA-vs-single pair in the Wilcoxon test, and the bootstrap resamples patients (decided 2026-11-29; the S9 spec carries it).
 
 ## Validation and test discipline
 
-- **Validation data choose:** the checkpoint (best val Dice), the patch size, the threshold grid for filtered Dice, and the neighbourhood dilation radius.
+- **Validation data choose:** the checkpoint (best val Dice), the patch size, and the threshold grid for filtered Dice. The neighbourhood radius is **not** chosen on validation data (see below).
 - **Test data are run once,** after the S4 to S6 spec is frozen and tagged (for example `git tag prereg-v1`). Any later protocol change is reported as a deviation.
-- **Still open before test:** the proposal does not fix the dilation radius of the tumour neighbourhood or the HD95 value for an empty mask. The S6 spec must fix both, using validation data only.
+- **Fixed in advance (decided 2026-11-29, Step 1; the S5 and S6 specs carry these):**
+  - Neighbourhood dilation radius: 5 voxels for the primary analysis. 2 and 10 voxels are reported as secondary sensitivity results, stated as such before any result. 5 voxels is about 5 mm only if our audit confirms 1 mm spacing. The value is a judgment, not taken from a paper.
+  - HD95 and Dice with empty masks, per region per patient: both empty gives HD95 = 0 and Dice = 1. Exactly one empty gives HD95 = the image diagonal in mm (computed from our audit's shape and spacing) and Dice = 0. Every table reports how many cases hit each rule. Whether BraTS uses a similar fixed penalty is unverified until the literature milestone.
 
 ## Storage budget
 

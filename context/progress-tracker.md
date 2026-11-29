@@ -1,9 +1,25 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Foundation done, waiting on supervisor feedback on the proposal
+**Current phase:** Foundation decisions taken (Step 1 done); next is the Python environment (Step 2)
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 1: human decisions (2026-11-29, branch `docs/step1-decisions`)
+1. ADR 0001 (uv, Python 3.12, PyTorch, MONAI, TOML configs): **Accepted** as written.
+2. ADR 0002 (compute): **Accepted, revised**. Laptop for development and every RQ5 cost number; Kaggle for full training and full TTA. Kaggle quota is shared with the sibling. No BraTS upload until the terms are confirmed.
+3. ADR 0003 (paper search script on OpenAlex): **Accepted** as written. Port in Step 3.
+4. Data: `BRATS_DATA_DIR` points at the sibling's copy (local `.env`, not committed). Read only, enforced by a no-write test to build in Step 4.
+5. Split: **our own** 70/15/15 by patient, as in the proposal. Seed and stratification are fixed in the Step 4 spec, not copied from the sibling (theirs is 70/10/20).
+6. BraTS data-use terms: **to confirm** (see Blocked).
+7. Protocol, fixed before any result (`docs/architecture/system-overview.md`):
+   - S6 neighbourhood radius: 5 voxels primary, with 2 and 10 as sensitivity only. Not tuned on validation.
+   - Empty masks: both empty gives HD95 = 0 and Dice = 1. One empty gives HD95 = the image diagonal in mm (from our audit) and Dice = 0. Counts are reported.
+   - S9: a patient with two test timepoints is averaged first, giving one pair per patient. The bootstrap resamples patients.
+- Also fixed: `data/DATA.md` said 1,251 "patient" folders; they are case folders.
+
+### Step 0: structure branch merged (2026-11-29, PR #1, merge `9028633`)
+- `chore/structure-and-pipelines` (the two sections below) merged into `main`. This push was CI's first run.
+
 ### Workflow port from qarar-research (2026-11-29, branch `chore/structure-and-pipelines`)
 - Tool skills pytorch-patterns, python-testing-patterns, modern-python, scipy-best-practices and `skills-lock.json`, copied as is.
 - ADR 0003 (paper search script) as **Proposed**; empty `docs/literature/search-log.csv` and `candidates.csv` with headers.
@@ -32,15 +48,16 @@
 - Nothing.
 
 ## Next
-- Push this branch and open its PR (kickoff prompt step 0).
-- Human accepts or changes ADR 0001, 0002 and 0003 (step 1).
-- Fix before test (S6 spec): neighbourhood dilation radius, HD95 rule for empty masks.
-- Fix in the S9 spec: how a patient with two test timepoints counts in paired statistics.
+- Push `docs/step1-decisions` and open its PR.
+- Step 2: Python environment (ADR 0001), branch `chore/python-env`.
+- Step 4 must add: the no-write test for `BRATS_DATA_DIR`, the image diagonal in mm from our audit (HD95 penalty), our split seed and the stratification rule.
+- Step 3 must check: whether BraTS uses a fixed HD95 penalty for empty masks (unverified).
 - Supervisor reads the proposal.
 - Milestone 1: literature map (verify citations, confirm the gap).
 - Milestone 2: tracer bullet (environment, tiny end to end run).
 
 ## Blocked / waiting on supervisor
 - Thesis template, page limit, deadlines, language, spelling.
-- Ethics approval and BraTS data-use terms.
+- Ethics approval.
+- BraTS data-use terms: does Anit need their own Synapse registration? The human checks. This blocks the first Kaggle upload and any public demo.
 - Roll number for the cover page.

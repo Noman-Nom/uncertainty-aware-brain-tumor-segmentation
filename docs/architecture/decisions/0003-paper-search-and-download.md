@@ -1,7 +1,7 @@
 # 0003. Find and download papers with one logged script
 
 **Date**: 2026-11-29
-**Status**: Proposed (copied from the sibling repo `qarar-research`, where it was accepted on 2026-11-07; the human decides here. The script is not ported yet: that is part of the literature milestone)
+**Status**: Accepted 2026-11-29 by the human, as written (kickoff Step 1). Copied from the sibling repo `qarar-research`, where it was accepted on 2026-11-07. The script is not ported yet: that is part of the literature milestone (Step 3), and the spec names commit 62caa5e.
 
 ## Summary
 
