@@ -63,7 +63,7 @@ Answers RQ1, then gives Step 7 the one checkpoint that single pass and TTA share
 - [ ] Build it: `/develop baseline`
   - [x] Milestone 1: `Trainer` with no tracer drift, inference precision key, cache script, memory test and its rule; your laptop memory test run (AC-1 to AC-7)
   - [x] Milestone 2: `train.py` with validation, selection, resume and failure handling; evaluate, table, check; your quick GPU run (AC-8 to AC-19)
-  - [ ] Milestone 2b (spec update 2026-11-29, task 11a): write `last.pt` before `best.pt`, rebuild `best.pt` from `last.pt` on resume, orphan and best score checks (AC-11, AC-12, AC-18)
+  - [x] Milestone 2b (spec update 2026-11-29, task 11a): write `last.pt` before `best.pt`, rebuild `best.pt` from `last.pt` on resume, orphan and best score checks (AC-11, AC-12, AC-18)
   - [ ] Milestone 3: `KAGGLE.md` from measured numbers, Kaggle pilot, length rule, full run, once the three gates are open (AC-10, AC-20, AC-21)
 - [ ] Verify it: `/check verify baseline`
 - [ ] Test it: `/test baseline`

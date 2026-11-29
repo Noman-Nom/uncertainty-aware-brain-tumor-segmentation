@@ -428,16 +428,173 @@ def test_resume_rebuilds_val_history_from_val_log(interrupted):
     assert [v["iteration"] for v in load_run(interrupted)["val_history"]] == [25, 50]
 
 
-def test_resume_keeps_an_orphan_best(interrupted):
+def save_raises(monkeypatch, name, iteration):
+    """Make the save of checkpoints/<name> at <iteration> raise, as a crash just before it."""
+    orig = train._atomic_save
+
+    def save(obj, path):
+        if os.path.basename(path) == name and obj["iteration"] == iteration:
+            raise KeyboardInterrupt("crash")
+        return orig(obj, path)
+
+    monkeypatch.setattr(train, "_atomic_save", save)
+
+
+def prepare(run_dir):
+    """Only the resume preparation (AC-12), without training on."""
+    out = train.prepare_resume(train.parse(["--resume", str(run_dir), "--device", "cpu"]))
+    assert not isinstance(out, int)
+    return out
+
+
+def test_write_order_at_a_val_point(env, tmp_path, monkeypatch):
+    """AC-11: val_log.csv, last.pt, best.pt, run.json, so best.pt is never newer than last.pt."""
+    order = []
+    save, rows, write = train._atomic_save, train.write_rows, train.RunRecord.write
+    monkeypatch.setattr(train, "_atomic_save",
+                        lambda o, p: (order.append(os.path.basename(p)), save(o, p)))
+    monkeypatch.setattr(train, "write_rows",
+                        lambda p, c, r: (order.append(os.path.basename(p)), rows(p, c, r)))
+    monkeypatch.setattr(train.RunRecord, "write",
+                        lambda self: (order.append("run.json"), write(self)))
+    code, _ = run_quick(env, tmp_path / "out")
+    assert code == 0
+    first = order.index("val_log.csv")  # the first val point always improves
+    assert order[first:first + 4] == ["val_log.csv", "last.pt", "best.pt", "run.json"]
+
+
+@pytest.fixture
+def crashed_before_best(env, tmp_path, monkeypatch):
+    """A crash after last.pt and before best.pt at the first val point (iteration 25)."""
+    save_raises(monkeypatch, "best.pt", 25)
+    code, run_dir = run_quick(env, tmp_path / "out")
+    monkeypatch.undo()
+    assert code == 130
+    last = train.load_checkpoint(run_dir / "checkpoints" / "last.pt")
+    assert last["iteration"] == 25 and last["best_iteration"] == 25
+    assert not (run_dir / "checkpoints" / "best.pt").exists()
+    return run_dir
+
+
+def test_resume_rebuilds_best_from_last(crashed_before_best):
+    run_dir = crashed_before_best
+    stale = run_dir / "checkpoints" / "best.pt.tmp"
+    stale.write_bytes(b"half a save")
+    _, rec, *_ = prepare(run_dir)
+    assert not stale.exists()
+    best = train.load_checkpoint(run_dir / "checkpoints" / "best.pt")
+    last = train.load_checkpoint(run_dir / "checkpoints" / "last.pt")
+    assert best["iteration"] == 25 and best["score"] == last["best_score"]
+    assert best["config_hash"] == rec.data["config_hash"]
+    assert all(torch.equal(best["model"][k], v) for k, v in last["model"].items())
+    assert rec.data["orphans"] == [{"kind": "best_from_last", "iteration": 25}]
+    assert rec.data["best_iteration"] == 25
+
+
+def test_resume_after_the_rebuild_finishes_and_passes(crashed_before_best):
+    run_dir = crashed_before_best
+    assert resume(run_dir) == 0
+    rec = load_run(run_dir)
+    assert rec["status"] == "ok"
+    assert rec["orphans"] == [{"kind": "best_from_last", "iteration": 25}]
+    assert check_baseline.check_best(run_dir, rec) == []  # a rebuilt best.pt is fine
+
+
+def test_resume_rebuilds_an_older_best(interrupted):
+    """last.pt is the best point but best.pt is older: the rebuild also applies."""
     best = interrupted / "checkpoints" / "best.pt"
-    state = train.load_checkpoint(best)
-    torch.save(dict(state, iteration=40), best)  # as if written after last.pt (iteration 25)
+    torch.save(dict(train.load_checkpoint(best), iteration=10), best)
+    _, rec, *_ = prepare(interrupted)
+    assert train.load_checkpoint(best)["iteration"] == 25
+    assert rec.data["orphans"] == [{"kind": "best_from_last", "iteration": 25}]
+
+
+def test_a_crash_before_last_leaves_best_alone(env, tmp_path, monkeypatch):
+    save_raises(monkeypatch, "last.pt", 50)
+    code, run_dir = run_quick(env, tmp_path / "out")
+    monkeypatch.undo()
+    assert code == 130
+    best_pt = run_dir / "checkpoints" / "best.pt"
+    before = best_pt.read_bytes()
+    assert train.load_checkpoint(best_pt)["iteration"] == 25
+    _, rec, *_ = prepare(run_dir)
+    assert best_pt.read_bytes() == before and rec.data["orphans"] == []
+
+
+def test_resume_keeps_an_orphan_best(interrupted, capsys):
+    best = interrupted / "checkpoints" / "best.pt"
+    torch.save(dict(train.load_checkpoint(best), iteration=40), best)  # newer than last.pt (25)
     assert resume(interrupted) == 0
+    assert "newer than last.pt" in capsys.readouterr().out
     rec = load_run(interrupted)
-    assert (interrupted / "checkpoints" / "best_orphan_40.pt").is_file()
-    assert rec["orphans"][0]["file"] == "best_orphan_40.pt"
-    assert rec["orphans"][0]["resumed_from"] == 25
-    assert train.load_checkpoint(best)["iteration"] == 50  # a new best after the reset
+    assert train.load_checkpoint(interrupted / "checkpoints" / "best_orphan_40.pt")[
+        "iteration"] == 40
+    # last.pt (25) was the best point, so best.pt is rebuilt from it after the rename
+    assert rec["orphans"] == [{"kind": "orphan", "file": "best_orphan_40.pt", "iteration": 40},
+                              {"kind": "best_from_last", "iteration": 25}]
+    assert train.load_checkpoint(best)["iteration"] == rec["best_iteration"]
+    problems = check_baseline.check_best(interrupted, rec)
+    assert len(problems) == 1 and "orphan best.pt (iteration 40" in problems[0]
+
+
+def test_a_resume_of_a_resume_carries_the_orphans(crashed_before_best, monkeypatch):
+    stop_at(monkeypatch, 40, KeyboardInterrupt())
+    assert resume(crashed_before_best) == 130
+    monkeypatch.undo()
+    assert resume(crashed_before_best) == 0
+    rec = load_run(crashed_before_best)
+    assert rec["status"] == "ok"
+    assert [e["from_iteration"] for e in rec["resumes"]] == [25, 25]
+    assert rec["orphans"] == [{"kind": "best_from_last", "iteration": 25}]  # carried, not redone
+    assert check_baseline.check_best(crashed_before_best, rec) == []
+
+
+def _tampered(happy, tmp_path, **fields):
+    copy = tmp_path / "run"
+    shutil.copytree(happy, copy)
+    rec = json.loads((copy / "run.json").read_text())
+    rec.update(fields)
+    (copy / "run.json").write_text(json.dumps(rec))
+    return copy, load_run(copy)
+
+
+def test_check_best_passes_the_happy_run(happy):
+    assert check_baseline.check_best(happy, load_run(happy)) == []
+
+
+def test_check_best_finds_a_score_that_is_not_the_highest(happy, tmp_path):
+    hist = load_run(happy)["val_history"]
+    low = min(hist, key=lambda v: v["score"])
+    copy, rec = _tampered(happy, tmp_path, best_score=low["score"] - 0.01)
+    assert any("not the highest val score" in q for q in check_baseline.check_best(copy, rec))
+
+
+def test_check_best_finds_a_broken_tie(happy, tmp_path):
+    hist = [dict(v, score=0.5) for v in load_run(happy)["val_history"]]  # a tie at 25 and 50
+    copy, rec = _tampered(happy, tmp_path, val_history=hist, best_score=0.5, best_iteration=50)
+    best = copy / "checkpoints" / "best.pt"
+    torch.save(dict(train.load_checkpoint(best), iteration=50), best)
+    problems = check_baseline.check_best(copy, rec)
+    assert len(problems) == 1 and "a tie keeps the earlier" in problems[0]
+
+
+def test_check_best_finds_a_best_pt_of_another_iteration(happy, tmp_path):
+    copy, rec = _tampered(happy, tmp_path)
+    best = copy / "checkpoints" / "best.pt"
+    other = 75 - rec["best_iteration"]  # the other val point (25 or 50)
+    torch.save(dict(train.load_checkpoint(best), iteration=other), best)
+    assert any(f"holds iteration {other}" in q for q in check_baseline.check_best(copy, rec))
+
+
+@pytest.mark.parametrize("entry", [{"kind": "orphan", "file": "best_orphan_40.pt",
+                                    "iteration": 40},
+                                   {"file": "best_orphan_40.pt", "iteration": 40}])
+def test_check_best_fails_an_orphan(happy, tmp_path, entry):
+    """An entry without a kind comes from the first milestone 2 build and counts as an orphan."""
+    copy, rec = _tampered(happy, tmp_path, orphans=[entry])
+    problems = check_baseline.check_best(copy, rec)
+    assert len(problems) == 1 and "orphan" in problems[0]
+    assert any("orphan" in q for q in check_baseline.check_run(copy, structure_only=True))
 
 
 def test_resume_refusals(interrupted, happy, env, capsys):
