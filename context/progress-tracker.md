@@ -1,6 +1,6 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 5 tracer bullet complete on PR #5 (review fixes GPU checked); next: the human merges PR #5
+**Current phase:** Step 5 tracer bullet merged (PR #5, `c9df80d`; all branch commits on `main`); next: Step 6 baseline in a new chat
 **Last updated:** 2026-11-29
 
 ## Done
@@ -137,7 +137,7 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Human: merge PR #5; then the AI checks every branch commit reached `main`.
+- Step 6 baseline (new chat): GPU memory test on the laptop first, then the Kaggle plan (Kaggle blocked until the BraTS terms are confirmed in `data/DATA.md`).
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
