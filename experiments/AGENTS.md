@@ -54,5 +54,16 @@ Experiments import from `common/`, never from each other. A later experiment use
 - GPU nondeterminism: record settings used for determinism checks.
 - Flip TTA must flip the prediction back before averaging; a test checks this on a toy volume.
 
+### Lessons from the sibling thesis (`qarar-research`, same data and laptop)
+These are lessons about tools and process, not results. Any number about the data must come from this repo's own audit.
+- Define the case ID regex and the allowed label set once in `common/data.py` and import them everywhere. Never redefine them.
+- Never regenerate over `data/splits/splits.csv`. Reproduce into a temp file and compare with `check_splits.py --compare`.
+- Put `experiments/` on the pytest path in `pyproject.toml` so tests can `import common`.
+- Training: flush the `train_log.csv` row before writing `last.pt` at each val point, so every `last.pt` can be resumed.
+- Kaggle: never upload BraTS as `.zip` or loose `.nii.gz`. Kaggle unpacks them into `.nii` files and stray folders, and a `*.nii.gz` loader finds nothing. Upload one uncompressed tar named `*.tar.bin` and unpack it with `tar -xf` in the notebook.
+- Kaggle: each run has a `KAGGLE.md` runbook that pins the git commit to clone, so a resumed session matches the run record.
+- Before the test set is opened: a git tag freezes the protocol (the sibling used `prereg-v1`) and a written literature gate (`docs/literature/test-gate.md`, written by the human) confirms no newer work changes the plan.
+- Keep one table mapping thesis labels (E numbers) to folder numbers here, once experiments exist.
+
 ## Agent skills / related specs
 See `docs/specs/thesis/` and `.claude/skills/`.

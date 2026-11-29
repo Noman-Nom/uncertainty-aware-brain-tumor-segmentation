@@ -78,6 +78,15 @@ Specs live in `docs/specs/thesis/NNNN-title/` (`index.md` is the build spec, `ve
 
 Workflow skills live in `.claude/skills/` (nine: scope, audit, architect, develop, check, test, document, sync, debug). They are vendored from the school project; do not hand edit them. See `.claude/README.md`.
 
+Tool skills (copied on 2026-11-29 from the sibling repo `qarar-research`, which installed them with `npx skills add`; sources and hashes in `skills-lock.json`; do not hand edit):
+- [pytorch-patterns](.claude/skills/pytorch-patterns/): `affaan-m/ecc`, PyTorch training loops, models, data loading, reproducibility
+- [python-testing-patterns](.claude/skills/python-testing-patterns/): `wshobson/agents`, pytest fixtures, mocking, test structure
+- [modern-python](.claude/skills/modern-python/): `trailofbits/skills`, uv and ruff project tooling
+- [scipy-best-practices](.claude/skills/scipy-best-practices/): `mindrally/skills`, SciPy numerics and statistics
+- MCP servers: none (no official server for PyTorch, MONAI, nibabel, scipy, pytest or ruff)
+
+Method guide: [docs/ai-research-workflow.md](docs/ai-research-workflow.md) (from the sibling repo; its examples are that thesis's numbers). Start-up prompt for new chats: [docs/setup/kickoff-prompt.md](docs/setup/kickoff-prompt.md).
+
 ## Context files
 
 - [writing/AGENTS.md](writing/AGENTS.md) (thesis writing conventions)

@@ -1,9 +1,17 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
 **Current phase:** Foundation done, waiting on supervisor feedback on the proposal
-**Last updated:** 2026-11-25
+**Last updated:** 2026-11-29
 
 ## Done
+### Workflow port from qarar-research (2026-11-29, branch `chore/structure-and-pipelines`)
+- Tool skills pytorch-patterns, python-testing-patterns, modern-python, scipy-best-practices and `skills-lock.json`, copied as is.
+- ADR 0003 (paper search script) as **Proposed**; empty `docs/literature/search-log.csv` and `candidates.csv` with headers.
+- `docs/ai-research-workflow.md` (method guide, examples are the sibling's) and `docs/setup/kickoff-prompt.md` (step-by-step prompts for new chats).
+- Sibling lessons (Kaggle tar.bin upload, split reproduce check, resumable checkpoints, test gate) in `experiments/AGENTS.md`.
+- Committed the two bootstrap docs `docs/project-bootstrap-playbook.md` and `docs/proposal-generation-prompt.md`.
+- Not ported on purpose: code and tests (step 4 of the kickoff prompt, with an ADR and attribution), any sibling number or result.
+
 ### Structure and pipeline design (2026-11-25, branch `chore/structure-and-pipelines`)
 - Research pipeline designed as stages S0 to S10 in `docs/architecture/system-overview.md`, matched to proposal Table 2.
 - Planned experiment folders and `common/` modules in `experiments/AGENTS.md`.
@@ -24,7 +32,8 @@
 - Nothing.
 
 ## Next
-- Human accepts or changes ADR 0001 and 0002.
+- Push this branch and open its PR (kickoff prompt step 0).
+- Human accepts or changes ADR 0001, 0002 and 0003 (step 1).
 - Fix before test (S6 spec): neighbourhood dilation radius, HD95 rule for empty masks.
 - Fix in the S9 spec: how a patient with two test timepoints counts in paired statistics.
 - Supervisor reads the proposal.
