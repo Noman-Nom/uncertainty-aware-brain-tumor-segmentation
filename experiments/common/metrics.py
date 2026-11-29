@@ -1,0 +1,63 @@
+"""Per region segmentation metrics with the one empty mask rule (spec 0002; protocol of Step 1).
+
+Our own rule, fixed 2026-11-29 before any result (docs/architecture/system-overview.md):
+both empty gives Dice 1, HD95 0. Exactly one empty gives Dice 0, HD95 = the image diagonal in mm,
+computed from OUR audit's grid shape and spacing. Whether BraTS uses the same penalty is unverified.
+Sensitivity is NaN when the truth is empty; precision is NaN when the prediction is empty.
+"""
+import math
+
+import numpy as np
+import torch
+from monai.metrics import compute_hausdorff_distance
+
+# The one grid of all 1251 labelled cases in OUR audit (results/0000-data-audit/summary.md,
+# run by the human 2026-11-29): every case 240x240x155 at 1x1x1 mm. A new dataset or grid means a
+# new audit and a new value here, never a copied one.
+AUDIT_SHAPE = (240, 240, 155)
+AUDIT_SPACING_MM = (1.0, 1.0, 1.0)
+
+
+def image_diagonal_mm(shape, spacing):
+    """Diagonal of the full (uncropped) image grid in mm: sqrt(sum((n_i * s_i)^2))."""
+    return math.sqrt(sum((float(n) * float(s)) ** 2
+                         for n, s in zip(shape, spacing, strict=True)))
+
+
+# HD95 penalty for exactly one empty mask: 373.129... mm (summarize.py printed 373.13 mm)
+HD95_EMPTY_MM = image_diagonal_mm(AUDIT_SHAPE, AUDIT_SPACING_MM)
+
+
+def region_metrics(pred, gt, spacing, empty_hd95_mm=None, with_hd95=True):
+    """Binary pred and gt (X, Y, Z), voxel spacing in mm. Returns a dict of the metrics.
+
+    empty_hd95_mm None means HD95_EMPTY_MM; if that is unset too and exactly one mask is empty,
+    this raises instead of inventing a number. with_hd95=False skips the distance (slow) and
+    gives hd95_mm NaN for two non-empty masks; validation during training needs Dice only.
+    """
+    pred, gt = np.asarray(pred).astype(bool), np.asarray(gt).astype(bool)
+    n_pred, n_gt = int(pred.sum()), int(gt.sum())
+    tp = int((pred & gt).sum())
+    gt_empty, pred_empty = n_gt == 0, n_pred == 0
+    if gt_empty and pred_empty:
+        dice, hd95 = 1.0, 0.0
+    elif gt_empty or pred_empty:
+        penalty = HD95_EMPTY_MM if empty_hd95_mm is None else empty_hd95_mm
+        if penalty is None:
+            raise ValueError("HD95 penalty for one empty mask is not set: run the audit and set "
+                             "common.metrics.HD95_EMPTY_MM, or pass empty_hd95_mm")
+        dice, hd95 = 0.0, float(penalty)
+    else:
+        dice = 2 * tp / (n_pred + n_gt)
+        hd95 = math.nan if not with_hd95 else float(compute_hausdorff_distance(
+            torch.from_numpy(pred)[None, None], torch.from_numpy(gt)[None, None],
+            include_background=True, percentile=95, directed=False,
+            spacing=[float(s) for s in spacing]).item())
+    return {
+        "dice": dice,
+        "hd95_mm": hd95,
+        "sensitivity": math.nan if gt_empty else tp / n_gt,
+        "precision": math.nan if pred_empty else tp / n_pred,
+        "gt_empty": gt_empty,
+        "pred_empty": pred_empty,
+    }
