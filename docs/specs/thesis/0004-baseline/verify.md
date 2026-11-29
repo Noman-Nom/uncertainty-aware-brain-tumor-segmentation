@@ -14,6 +14,7 @@ Before any `uv` command: `export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-thesis
 | Unscaled norm | same file | with a stand in scaler at scale 1024, the returned norm equals the norm without the scaler; `make_loss(terms=True)` terms sum to the loss | AC-2 |
 | Warm up and cosine | same file | with `warmup > 0`, lr at i = 1, warmup, warmup + 1 and the last step as the AC-2 formula, last lr 0; with `warmup = 0`, equal to `CosineAnnealingLR` | AC-2 |
 | Clip | same file | with `grad_clip` the returned norm is the pre clip unscaled norm; with `grad_clip` absent and `track_norm` false no unscale happens | AC-2 |
+| Clip placeholder | same file | with `grad_clip = 0.0` (and with `track_norm` on), parameters change after one step | AC-2 |
 | Inference precision | `uv run pytest -q tests/test_common_model.py` | `[infer] amp` wins when present; falls back to `[train] amp` | AC-3 |
 | Cache | `uv run pytest -q tests/test_baseline_preprocess.py` | synthetic cases cached; rerun skips; `test` refused with exit 2; `--verify` catches a changed file; disk check exits 2 with a fake free space | AC-1 |
 | Selection rule | `uv run pytest -q tests/test_baseline_memory.py` | the three branches (amp, fp32 fallback, nothing fits), skips in steps 1 to 50 ignored, `fallback_patches`, and the clip value | AC-6 |
