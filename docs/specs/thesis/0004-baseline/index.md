@@ -1,7 +1,7 @@
 # 0004. Baseline: a compact 3D U-Net on the full train split, sized by a laptop memory test and chosen on validation
 
 **Date**: 2026-11-29
-**Status**: Proposed
+**Status**: In Progress
 **Scope feature**: row 6, "Compact 3D U-Net baseline (GPU memory test, training)" (`docs/scope/thesis/scope.md`)
 **Code folder**: `experiments/0003-baseline/` (pipeline stage S3, answers RQ1)
 **Kickoff step**: Step 6
@@ -228,23 +228,23 @@ bootstrap_seed = 2026
 Tracer Bullet: each milestone thickens the working tracer path and ends in something you can run.
 
 *Milestone 1 (branch `feat/baseline`, PR 1)*
-1. Record the tracer's 3 step CPU `loss` and `lr` values in a new test, before touching `training.py`, satisfies **AC-2**
-2. Add `Trainer` (warm up, clip, `grad_norm`, state dict) and rebuild `train_loop` on it; the drift test and all tracer tests pass, satisfies **AC-2**
-3. `predict_probs` reads `[infer] amp` when present, with a test for both branches, satisfies **AC-3**
-4. `config.toml` and `preprocess.py` (`--splits`, `--limit`, `--verify`, disk check, test refusal) with tests on a synthetic raw folder, satisfies **AC-1**, **AC-4**
-5. `memory_test.py` with the child process per combination, the selection rule as a pure function with its branch tests, and a CPU smoke test of one tiny combination, satisfies **AC-5**, **AC-6**, **AC-7**
-6. You run on the laptop: `preprocess.py --splits train --limit 16`, then `memory_test.py`; paste the last two lines. The AI then commits `memory_test.laptop.json`, fills the config (patch, amp, grad_clip, roi), ADR 0002's laptop pilot timing and the tracker, satisfies **AC-6**, **AC-7**, **AC-21**
+1. [x] Record the tracer's 3 step CPU `loss` and `lr` values in a new test, before touching `training.py`, satisfies **AC-2**
+2. [x] Add `Trainer` (warm up, clip, `grad_norm`, state dict) and rebuild `train_loop` on it; the drift test and all tracer tests pass, satisfies **AC-2**
+3. [x] `predict_probs` reads `[infer] amp` when present, with a test for both branches, satisfies **AC-3**
+4. [x] `config.toml` and `preprocess.py` (`--splits`, `--limit`, `--verify`, disk check, test refusal) with tests on a synthetic raw folder, satisfies **AC-1**, **AC-4**
+5. [x] `memory_test.py` with the child process per combination, the selection rule as a pure function with its branch tests, and a CPU smoke test of one tiny combination, satisfies **AC-5**, **AC-6**, **AC-7**
+6. [x] You run on the laptop: `preprocess.py --splits train --limit 16`, then `memory_test.py`; paste the last two lines. The AI then commits `memory_test.laptop.json`, fills the config (patch, amp, grad_clip, roi), ADR 0002's laptop pilot timing and the tracker, satisfies **AC-6**, **AC-7**, **AC-21**
 
 *Milestone 2 (branch, PR 2)*
-7. `train.py`: cases and leakage guards, config invariants, `iterations_rule`, run record, validation and selection, the write order, `--quick`, `--seed`, `--cache-dir`, satisfies **AC-8**, **AC-9**, **AC-10**, **AC-11**, **AC-14**
-8. Resume (`checkpoint_every`, `train.pid`, `val_history` rebuilt from `val_log.csv`, orphan rule) and failure handling (SIGTERM, `.failure`), satisfies **AC-12**, **AC-13**
-9. `evaluate.py`, `make_table.py`, `check_baseline.py`, satisfies **AC-15**, **AC-16**, **AC-17**, **AC-18**
-10. Synthetic cache tests: happy path, resume, NaN, leakage, determinism, satisfies **AC-19** and the scenarios above
-11. You run one `train.py --quick` on the laptop GPU on the 16 cached cases plus 4 cached val cases, then `check_baseline.py --structure-only`, satisfies **AC-14**
+7. [ ] `train.py`: cases and leakage guards, config invariants, `iterations_rule`, run record, validation and selection, the write order, `--quick`, `--seed`, `--cache-dir`, satisfies **AC-8**, **AC-9**, **AC-10**, **AC-11**, **AC-14**
+8. [ ] Resume (`checkpoint_every`, `train.pid`, `val_history` rebuilt from `val_log.csv`, orphan rule) and failure handling (SIGTERM, `.failure`), satisfies **AC-12**, **AC-13**
+9. [ ] `evaluate.py`, `make_table.py`, `check_baseline.py`, satisfies **AC-15**, **AC-16**, **AC-17**, **AC-18**
+10. [ ] Synthetic cache tests: happy path, resume, NaN, leakage, determinism, satisfies **AC-19** and the scenarios above
+11. [ ] You run one `train.py --quick` on the laptop GPU on the 16 cached cases plus 4 cached val cases, then `check_baseline.py --structure-only`, satisfies **AC-14**
 
 *Milestone 3 (after milestone 2, on `main` or with PR 2)*
-12. `KAGGLE.md` from the measured numbers, with the three gates: cache to `/tmp` with `--cache-dir`, then a `memory_test.py --timing-only` pilot on the Kaggle GPU, then `iterations_rule` fills `iterations` (a commit), then the full run, satisfies **AC-10**, **AC-20**
-13. Records: `experiments/AGENTS.md`, `docs/whats-built.md`, tracker, ADR 0002, satisfies **AC-21**
+12. [ ] `KAGGLE.md` from the measured numbers, with the three gates: cache to `/tmp` with `--cache-dir`, then a `memory_test.py --timing-only` pilot on the Kaggle GPU, then `iterations_rule` fills `iterations` (a commit), then the full run, satisfies **AC-10**, **AC-20**
+13. [ ] Records: `experiments/AGENTS.md`, `docs/whats-built.md`, tracker, ADR 0002, satisfies **AC-21**
 
 ## Consequences
 

@@ -47,3 +47,10 @@ Milestone 3 runs on Kaggle by `KAGGLE.md`, only after the three gates in `index.
 - A stable 200 step fp16 test does not prove a 30,000 step fp16 run stays finite.
 - The laptop timing does not give the Kaggle timing; the Kaggle pilot does.
 - A quick run's Dice means nothing; only the full run answers RQ1, and only on validation.
+
+## Milestone 1 build notes (2026-11-29, /develop)
+- The tracer drift check lives in `tests/test_training_drift.py` (a frozen copy of `train_loop` and `make_loss` at 26f4fda), not in `tests/test_common_training.py`. The unscaled norm, warm up, clip and placeholder checks are in `tests/test_trainer.py`; the step 1 to 50 skip rule is `window_stats` in `tests/test_baseline_memory.py`.
+- The memory test smoke uses a 32 cube patch: with the real model a 16 cube leaves 1 voxel at the bottom level and instance norm refuses it.
+- Fast gates at the end of milestone 1 code: ruff all passed; pytest 213 passed, 3 deselected.
+- Slow, yours (task 6): `uv run python experiments/0003-baseline/preprocess.py --splits train --limit 16` (last line `OK: 16 cases ... seconds_per_case ...`), then `uv run python experiments/0003-baseline/memory_test.py` (last two lines `wrote .../memory_test.json` and `PASS: patch <p>, <precision>` or `FAIL: no candidate fits 4 GB`) → AC-1, AC-5 to AC-7
+- Task 6 done 2026-11-29 (the human): `preprocess.py --splits train --limit 16` gave `OK: 16 cases ... seconds_per_case 1.202`; `memory_test.py` gave `PASS: patch 128, amp` (run 20261129-183230-113b0698, commit 2f4e638). Committed as `experiments/0003-baseline/memory_test.laptop.json`; config filled; `test_config_matches_the_committed_laptop_memory_test` locks the match → AC-1, AC-5 to AC-7

@@ -1,0 +1,283 @@
+{
+  "pass": true,
+  "chosen_patch": 128,
+  "chosen_precision": "amp",
+  "fallback_patches": [
+    96,
+    64
+  ],
+  "grad_clip_suggested": 2,
+  "reason": "largest patch that fits 3500 MiB and is stable in amp: 128",
+  "combinations": [
+    {
+      "patch": 64,
+      "precision": "amp",
+      "train_peak_reserved_mib": 158.0,
+      "train_peak_allocated_mib": 133.44091796875,
+      "s_per_iter": 0.11827681537999998,
+      "data_wait_s": 0.04769246928499925,
+      "n_nonfinite": 0,
+      "n_skipped_51_200": 0,
+      "grad_norm_median": 0.743156760931015,
+      "grad_norm_p95": 1.1367608606815338,
+      "grad_norm_max": 1.5766867399215698,
+      "infer_fp32_peak_reserved_mib": 432.0,
+      "infer_fp32_single_s": 6.248644170999995,
+      "infer_fp32_tta_s": 53.032779930000004,
+      "infer_fp16_peak_reserved_mib": 438.0,
+      "infer_fp16_single_s": 4.109858841000005,
+      "infer_fp16_tta_s": 35.37792232900003,
+      "smi_used_mib": {
+        "train": 235.0,
+        "infer_fp32": 509.0,
+        "infer_fp16": 515.0
+      },
+      "gpu_temp_c": {
+        "train": 62.0,
+        "infer_fp32": 71.0,
+        "infer_fp16": 73.0
+      },
+      "sm_clock_mhz": {
+        "train": 1830.0,
+        "infer_fp32": 1815.0,
+        "infer_fp16": 1815.0
+      },
+      "oom": false,
+      "oom_phase": null,
+      "fits": true,
+      "stable": true,
+      "error": null,
+      "driver": "580.178.04",
+      "gpu": "Quadro T2000 with Max-Q Design",
+      "projected_laptop_hours": 3.901674074633331
+    },
+    {
+      "patch": 64,
+      "precision": "fp32",
+      "train_peak_reserved_mib": 168.0,
+      "train_peak_allocated_mib": 139.978515625,
+      "s_per_iter": 0.1356000056199999,
+      "data_wait_s": 0.044914175419999654,
+      "n_nonfinite": 0,
+      "n_skipped_51_200": 0,
+      "grad_norm_median": 0.7441965341567993,
+      "grad_norm_p95": 1.145323467254638,
+      "grad_norm_max": 1.5763320922851562,
+      "infer_fp32_peak_reserved_mib": 432.0,
+      "infer_fp32_single_s": 6.288337791000004,
+      "infer_fp32_tta_s": 53.13327339599999,
+      "infer_fp16_peak_reserved_mib": 438.0,
+      "infer_fp16_single_s": 4.1619934629999875,
+      "infer_fp16_tta_s": 46.846588156999985,
+      "smi_used_mib": {
+        "train": 243.0,
+        "infer_fp32": 507.0,
+        "infer_fp16": 515.0
+      },
+      "gpu_temp_c": {
+        "train": 67.0,
+        "infer_fp32": 69.0,
+        "infer_fp16": 64.0
+      },
+      "sm_clock_mhz": {
+        "train": 1815.0,
+        "infer_fp32": 1710.0,
+        "infer_fp16": 1830.0
+      },
+      "oom": false,
+      "oom_phase": null,
+      "fits": true,
+      "stable": true,
+      "error": null,
+      "driver": "580.178.04",
+      "gpu": "Quadro T2000 with Max-Q Design",
+      "projected_laptop_hours": 4.0645576826333345
+    },
+    {
+      "patch": 96,
+      "precision": "amp",
+      "train_peak_reserved_mib": 298.0,
+      "train_peak_allocated_mib": 241.20068359375,
+      "s_per_iter": 0.23195285790666656,
+      "data_wait_s": 0.045471933855002644,
+      "n_nonfinite": 0,
+      "n_skipped_51_200": 0,
+      "grad_norm_median": 0.6503988802433014,
+      "grad_norm_p95": 0.8558243215084074,
+      "grad_norm_max": 0.9849480390548706,
+      "infer_fp32_peak_reserved_mib": 488.0,
+      "infer_fp32_single_s": 4.551659956000037,
+      "infer_fp32_tta_s": 38.87550619700005,
+      "infer_fp16_peak_reserved_mib": 496.0,
+      "infer_fp16_single_s": 2.965879257000097,
+      "infer_fp16_tta_s": 26.480757741000048,
+      "smi_used_mib": {
+        "train": 375.0,
+        "infer_fp32": 565.0,
+        "infer_fp16": 573.0
+      },
+      "gpu_temp_c": {
+        "train": 70.0,
+        "infer_fp32": 73.0,
+        "infer_fp16": 69.0
+      },
+      "sm_clock_mhz": {
+        "train": 1815.0,
+        "infer_fp32": 1815.0,
+        "infer_fp16": 1815.0
+      },
+      "oom": false,
+      "oom_phase": null,
+      "fits": true,
+      "stable": true,
+      "error": null,
+      "driver": "580.178.04",
+      "gpu": "Quadro T2000 with Max-Q Design",
+      "projected_laptop_hours": 4.057048462022238
+    },
+    {
+      "patch": 96,
+      "precision": "fp32",
+      "train_peak_reserved_mib": 396.0,
+      "train_peak_allocated_mib": 288.623046875,
+      "s_per_iter": 0.2765186390866666,
+      "data_wait_s": 0.046787596505002395,
+      "n_nonfinite": 0,
+      "n_skipped_51_200": 0,
+      "grad_norm_median": 0.6503437757492065,
+      "grad_norm_p95": 0.8558388024568555,
+      "grad_norm_max": 0.9846265316009521,
+      "infer_fp32_peak_reserved_mib": 488.0,
+      "infer_fp32_single_s": 4.545021934999909,
+      "infer_fp32_tta_s": 39.144777589,
+      "infer_fp16_peak_reserved_mib": 496.0,
+      "infer_fp16_single_s": 2.982898600999988,
+      "infer_fp16_tta_s": 26.066130298000076,
+      "smi_used_mib": {
+        "train": 471.0,
+        "infer_fp32": 563.0,
+        "infer_fp16": 573.0
+      },
+      "gpu_temp_c": {
+        "train": 73.0,
+        "infer_fp32": 71.0,
+        "infer_fp16": 68.0
+      },
+      "sm_clock_mhz": {
+        "train": 1815.0,
+        "infer_fp32": 1815.0,
+        "infer_fp16": 1815.0
+      },
+      "oom": false,
+      "oom_phase": null,
+      "fits": true,
+      "stable": true,
+      "error": null,
+      "driver": "580.178.04",
+      "gpu": "Quadro T2000 with Max-Q Design",
+      "projected_laptop_hours": 4.425332228722179
+    },
+    {
+      "patch": 128,
+      "precision": "amp",
+      "train_peak_reserved_mib": 534.0,
+      "train_peak_allocated_mib": 458.58154296875,
+      "s_per_iter": 0.41730499097999957,
+      "data_wait_s": 0.06847925840499954,
+      "n_nonfinite": 0,
+      "n_skipped_51_200": 0,
+      "grad_norm_median": 0.5737291872501373,
+      "grad_norm_p95": 0.7676560848951339,
+      "grad_norm_max": 0.8940114378929138,
+      "infer_fp32_peak_reserved_mib": 634.0,
+      "infer_fp32_single_s": 3.7750360750000027,
+      "infer_fp32_tta_s": 32.46751378199997,
+      "infer_fp16_peak_reserved_mib": 580.0,
+      "infer_fp16_single_s": 1.7644085330000507,
+      "infer_fp16_tta_s": 16.393295470999988,
+      "smi_used_mib": {
+        "train": 611.0,
+        "infer_fp32": 713.0,
+        "infer_fp16": 659.0
+      },
+      "gpu_temp_c": {
+        "train": 70.0,
+        "infer_fp32": 69.0,
+        "infer_fp16": 68.0
+      },
+      "sm_clock_mhz": {
+        "train": 1815.0,
+        "infer_fp32": 1815.0,
+        "infer_fp16": 1815.0
+      },
+      "oom": false,
+      "oom_phase": null,
+      "fits": true,
+      "stable": true,
+      "error": null,
+      "driver": "580.178.04",
+      "gpu": "Quadro T2000 with Max-Q Design",
+      "projected_laptop_hours": 5.239225093166665
+    },
+    {
+      "patch": 128,
+      "precision": "fp32",
+      "train_peak_reserved_mib": 648.0,
+      "train_peak_allocated_mib": 581.33251953125,
+      "s_per_iter": 0.6097563190066672,
+      "data_wait_s": 0.07847691306500736,
+      "n_nonfinite": 0,
+      "n_skipped_51_200": 0,
+      "grad_norm_median": 0.5741576850414276,
+      "grad_norm_p95": 0.7668135821819305,
+      "grad_norm_max": 0.8921861052513123,
+      "infer_fp32_peak_reserved_mib": 634.0,
+      "infer_fp32_single_s": 3.7724994010000046,
+      "infer_fp32_tta_s": 34.262837631000025,
+      "infer_fp16_peak_reserved_mib": 580.0,
+      "infer_fp16_single_s": 1.7969379139999546,
+      "infer_fp16_tta_s": 17.701733456999932,
+      "smi_used_mib": {
+        "train": 723.0,
+        "infer_fp32": 709.0,
+        "infer_fp16": 657.0
+      },
+      "gpu_temp_c": {
+        "train": 71.0,
+        "infer_fp32": 69.0,
+        "infer_fp16": 69.0
+      },
+      "sm_clock_mhz": {
+        "train": 1815.0,
+        "infer_fp32": 1815.0,
+        "infer_fp16": 1815.0
+      },
+      "oom": false,
+      "oom_phase": null,
+      "fits": true,
+      "stable": true,
+      "error": null,
+      "driver": "580.178.04",
+      "gpu": "Quadro T2000 with Max-Q Design",
+      "projected_laptop_hours": 6.8418023788555615
+    }
+  ],
+  "n_params": 4810074,
+  "projected_laptop_hours": {
+    "64-amp": 3.901674074633331,
+    "64-fp32": 4.0645576826333345,
+    "96-amp": 4.057048462022238,
+    "96-fp32": 4.425332228722179,
+    "128-amp": 5.239225093166665,
+    "128-fp32": 6.8418023788555615
+  },
+  "gpu": "Quadro T2000 with Max-Q Design",
+  "driver": "580.178.04",
+  "git_commit": "2f4e6383491b540db13428a23c9b9eb7562474a6",
+  "config_hash": "113b0698e44196dc6cc39c76a6ed426116011f1bfc71504363cc0cd67ce152ab",
+  "seconds_per_case": 1.2016984191236588,
+  "cache_dir": "/media/noman/E0948A169489EF7A/Anit research/thesis/data/processed/0003-baseline",
+  "cache_hash": "1f59d2f2f72ae400c53f0f9f38a464d9f71cc11e65eebc6d8ef39c384bc7931b",
+  "n_train_cases": 16,
+  "created_utc": "2026-11-29T18:47:33+00:00"
+}

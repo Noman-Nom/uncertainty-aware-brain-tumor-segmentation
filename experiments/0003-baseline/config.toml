@@ -1,0 +1,48 @@
+# Baseline (spec 0004, docs/specs/thesis/0004-baseline/). Values marked "measured" are
+# placeholders: the laptop memory test (AC-6) and the Kaggle pilot (AC-10) replace them in a
+# commit, and train.py refuses to start until they match.
+
+seed = 2026
+
+[data]
+splits_csv = "data/splits/splits.csv"
+cache_dir = "data/processed/0003-baseline"
+train_timepoints = [0, 1]
+select_timepoints = [0]
+
+[preprocess]
+clip_low_pct = 0.0
+clip_high_pct = 100.0
+
+[model]
+channels = [16, 32, 64, 128, 256]
+strides = [2, 2, 2, 2]
+num_res_units = 2
+
+[train]
+iterations = 30000      # measured: rule AC-10
+val_every = 3000        # iterations / 10
+warmup = 600            # iterations // 50
+patch = [128, 128, 128] # measured: rule AC-6, laptop memory test 20261129-183230-113b0698 (memory_test.laptop.json)
+amp = true              # measured: rule AC-6 (128 amp fits and is stable)
+grad_clip = 2.0         # measured: rule AC-6, ceil(2 x p95 unscaled norm 0.768)
+checkpoint_every = 1000
+pos = 1
+neg = 1
+flip_p = 0.5
+intensity_scale = 0.1
+intensity_shift = 0.1
+lr = 1e-3
+weight_decay = 1e-5
+num_workers = 4
+
+[infer]
+roi = [128, 128, 128]   # equal to patch
+sw_batch_size = 1
+overlap = 0.5
+threshold = 0.5
+amp = false
+
+[stats]
+bootstrap_resamples = 1000
+bootstrap_seed = 2026
