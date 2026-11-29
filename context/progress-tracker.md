@@ -1,10 +1,11 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 milestone 2b merged (PR #8, 6f51419) and reviewed (Approve with nits); next: milestone 3 (`KAGGLE.md` and the Kaggle pilot) in a new chat
+**Current phase:** Step 6 milestone 2b merged (PR #8) and its review fixes merged (PR #9, 0b03827); next: milestone 3 (`KAGGLE.md` and the Kaggle pilot) in a new chat
 **Last updated:** 2026-11-30
 
 ## Done
 ### Step 6 task 11a review fixes (2026-11-30, branch `fix/baseline-review-minors`): all 4 minors fixed
+- PR #9 merged as 0b03827; every branch commit is on `main` (checked).
 1. Orphan when `last.pt` is not the best point: spec AC-12 behaviour kept (best kept from `last.pt`, check fails the run); the resume now also prints that no file holds the best weights and a fresh run is needed; new test `test_an_orphan_when_last_is_not_the_best_point`.
 2. The older `best.pt` test now plants different (zero) weights and proves the rebuilt weights equal `last.pt`.
 3. New test `test_a_checkpoint_only_last_leaves_best_alone` (fixture `checkpoint_only`, last.pt at 30, best at 25): `best.pt` byte for byte unchanged, no `orphans`.
@@ -198,7 +199,6 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Human: review and merge the review fix PR (`fix/baseline-review-minors`).
 - Then Step 6 milestone 3 (new chat): `KAGGLE.md` and the Kaggle pilot, once the three gates are open.
 - Human (milestone 3 setup): create a read only GitHub token for this repo (fine grained, Contents: read) and store it in Kaggle Secrets; the repo stays private (decided 2026-11-30, the human agreed to give access). `KAGGLE.md` will name the secret.
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
