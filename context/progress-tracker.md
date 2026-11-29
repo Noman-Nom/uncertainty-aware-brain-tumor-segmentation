@@ -1,9 +1,17 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 baseline designed (spec 0004 on `main`); next: `/develop baseline` milestone 1 in a new chat
+**Current phase:** Step 6 milestone 1 code built (branch `feat/baseline`, PR open); next: you run the laptop cache and memory test
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 6 milestone 1 build: Trainer, cache script, memory test (2026-11-29, branch `feat/baseline`, spec 0004 build plan tasks 1 to 5)
+- `common/training.py`: `Trainer` (AdamW, `CosineAnnealingLR` when `warmup = 0`, else warm up then cosine to exactly 0; unscaled `grad_norm` via `clip_grad_norm_`; clip off when absent, None or `<= 0`; `make_loss(terms=True)`; `NonFiniteLoss.failure`; `state_dict`). `train_loop` rebuilt on it. `common/model.py` `infer_amp` (AC-3). `common/cache.py` `with_cache_dir`.
+- `experiments/0003-baseline/`: `config.toml` (spec values, measured placeholders kept), `preprocess.py` (AC-1), `memory_test.py` (AC-5 to AC-7: one child process per combination, the AC-6 rule as the pure function `select`).
+- Tests: `test_training_drift.py` (frozen copy of `train_loop` at 26f4fda; loss and lr equal with `==`), `test_trainer.py` (18), `test_baseline_preprocess.py` (12), `test_baseline_memory.py` (17, incl. `window_stats` for the step 51 rule), parameter count and `infer_amp` branches in `test_common_model.py`.
+- Gates: ruff passed; pytest 205 passed, 3 deselected. Spec 0004 status Proposed to In Progress.
+- Found while building: a 16 cube patch fails with the real model (instance norm needs more than 1 voxel at the bottom level); 64 is the smallest real candidate, so this only changed the tests (they use 32).
+- Not run: no real data, no GPU. Build plan task 6 is yours (commands in Next). Scope milestone 1 box stays open until then.
+- AI defaults, human may override: (1) PR 1 opened now; your task 6 results (`memory_test.laptop.json`, the filled config, ADR 0002 timing) land on the same branch before merge; (2) `smi_used_mib`, `gpu_temp_c`, `sm_clock_mhz` are stored per phase (`train`, `infer_fp32`, `infer_fp16`) as a small dict, written as compact JSON in the CSV; (3) one untimed warm up prediction before the fp32 timing, peaks reset after it; (4) `fits` needs no OOM in any phase, fp16 inference included; (5) a non finite loss in the memory test is counted and that batch skipped (no update), the run goes on; (6) extra fields: `error`, `gpu`, `driver` per combination, `cache_dir`, `cache_hash`, `n_train_cases`, `created_utc` in the json, `val_s` in `timing.json`; (7) hidden test flags (`--patches`, `--steps`, `--window-start`, `--infer-shape`, `--workers`) that the real run never sets; (8) the parent process never touches CUDA, the GPU name comes from the children; (9) `preprocess.py --verify` only checks, writes nothing, and also fails on a non dev split in the manifest; (10) `seconds_per_case` is the mean over the cases written by the latest run that wrote any; (11) the manifest is rewritten after each case so progress survives a crash; (12) `Trainer.state_dict` holds no random states yet, `train.py` adds them in milestone 2.
 ### Step 6 design: baseline spec (2026-11-29, on `main`, spec `docs/specs/thesis/0004-baseline/`)
 - `/architect baseline` wrote `index.md` (21 ACs in 3 milestones, build plan, data model, value sourcing), `rationale.md` (3 options, 22 AI defaults) and `verify.md`. Status Proposed; scope row 6 now in-progress with the spec link and 3 milestones.
 - Design: MONAI UNet (16, 32, 64, 128, 256), 2 residual units, instance norm (MONAI default, checked), 4,810,074 parameters (width 24 would be 10,816,514). 886 train cases (both timepoints); selection on 168 val patients (timepoint 000); table over all 184 val cases averaged per patient. AdamW 1e-3, warm up `iterations // 50`, cosine to 0, Dice + BCE, 10 val points, `best.pt` by mean WT/TC/ET Dice, `last.pt` every 1,000 iterations, resume, fail loud on a non finite loss.
@@ -140,12 +148,13 @@
 - `writing/refs.bib` 19 entries, **all unverified**.
 
 ## In progress
-- Nothing.
+- Step 6 milestone 1: code done, your laptop run (task 6) open. PR 1 on `feat/baseline`.
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Step 6 milestone 1 (new chat, branch `feat/baseline`): `/develop baseline` builds the `Trainer`, the cache script and the memory test (spec 0004 AC-1 to AC-7); then you run `preprocess.py --splits train --limit 16` and `memory_test.py` on the laptop.
+- You (laptop, branch `feat/baseline`): `uv run python experiments/0003-baseline/preprocess.py --splits train --limit 16`, then `uv run python experiments/0003-baseline/memory_test.py`; paste the last two lines of each. Then a chat commits `memory_test.laptop.json`, fills the config (patch, amp, grad_clip, roi) and ADR 0002's laptop timing (task 6).
+- Then Step 6 milestone 2 (new chat): `/develop baseline` builds `train.py`, resume, evaluate, table, check (AC-8 to AC-19).
 - Human: choose how Kaggle clones the private repo (read only token in Kaggle Secrets, recommended, or a public repo).
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.

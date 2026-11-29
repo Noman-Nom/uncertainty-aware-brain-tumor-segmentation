@@ -166,6 +166,20 @@ def _phase_end(r, phase, device):
     r["driver"] = driver
 
 
+def window_stats(log, w0=WINDOW_START):
+    """From [(iteration, Trainer.step result, or None for a non finite loss)]: n_nonfinite over
+    all steps; skips and the finite norms over steps w0 onwards only (steps 1 to 50 are
+    GradScaler finding its scale). Norm statistics are None when the window is empty."""
+    window = [s for it, s in log if s is not None and it >= w0]
+    norms = [s["grad_norm"] for s in window
+             if s["grad_norm"] is not None and math.isfinite(s["grad_norm"])]
+    return {"n_nonfinite": sum(s is None for _, s in log),
+            "n_skipped_51_200": sum(int(s["skipped"]) for s in window),
+            "grad_norm_median": float(np.median(norms)) if norms else None,
+            "grad_norm_p95": float(np.percentile(norms, 95)) if norms else None,
+            "grad_norm_max": max(norms) if norms else None}
+
+
 def train_phase(cfg, cdir, cases, device, opts, r):
     """200 steps; fills the training fields of r. Returns the model, or None after an OOM."""
     g = set_seed(cfg["seed"])  # same determinism flags as training, so the timing matches
@@ -180,7 +194,7 @@ def train_phase(cfg, cdir, cases, device, opts, r):
     _free_cuda(device)
     model.train()
     steps, w0 = cfg["train"]["iterations"], opts["window_start"]
-    norms, waits, t_start = [], [], None
+    log, waits, t_start = [], [], None
     try:
         for it in range(1, steps + 1):
             if it == w0:
@@ -190,14 +204,9 @@ def train_phase(cfg, cdir, cases, device, opts, r):
             b = next(batches)
             waits.append(time.perf_counter() - t0)
             try:
-                s = trainer.step(b)
+                log.append((it, trainer.step(b)))
             except NonFiniteLoss:
-                r["n_nonfinite"] += 1  # recorded, not raised, so the test always finishes
-                continue
-            if it >= w0:
-                r["n_skipped_51_200"] += int(s["skipped"])
-                if s["grad_norm"] is not None and math.isfinite(s["grad_norm"]):
-                    norms.append(s["grad_norm"])
+                log.append((it, None))  # recorded, not raised, so the test always finishes
         _sync(device)
         if t_start is not None:
             r["s_per_iter"] = (time.perf_counter() - t_start) / (steps - w0 + 1)
@@ -209,9 +218,7 @@ def train_phase(cfg, cdir, cases, device, opts, r):
         r["train_peak_reserved_mib"] = _mib(torch.cuda.max_memory_reserved(device))
         r["train_peak_allocated_mib"] = _mib(torch.cuda.max_memory_allocated(device))
     r["data_wait_s"] = float(np.mean(waits)) if waits else None
-    if norms:
-        r.update(grad_norm_median=float(np.median(norms)),
-                 grad_norm_p95=float(np.percentile(norms, 95)), grad_norm_max=max(norms))
+    r.update(window_stats(log, w0))
     _phase_end(r, "train", device)
     if r["oom"]:
         del trainer, model

@@ -75,6 +75,21 @@ def test_fits_and_stable_edges():
     assert not row(64, "amp", oom=True)["fits"] and not row(64, "amp", oom=True)["stable"]
 
 
+def test_window_stats_ignore_steps_before_51():
+    def step(skipped=False, norm=1.0):
+        return {"skipped": skipped, "grad_norm": norm}
+
+    log = [(it, step(skipped=True, norm=float("inf"))) for it in range(1, 51)]  # scale search
+    log += [(51, step(norm=2.0)), (52, step(skipped=True, norm=float("nan"))), (53, None),
+            (54, step(norm=4.0))]
+    w = memory_test.window_stats(log)
+    assert w["n_skipped_51_200"] == 1 and w["n_nonfinite"] == 1
+    assert (w["grad_norm_median"], w["grad_norm_max"]) == (3.0, 4.0)  # inf and nan left out
+    assert w["grad_norm_p95"] == pytest.approx(3.9)
+    empty = memory_test.window_stats(log[:50])
+    assert empty["grad_norm_p95"] is None and empty["n_skipped_51_200"] == 0
+
+
 def test_projection_formula():
     r = row(96, "amp", s_per_iter=0.5, single_s=2.0)
     assert memory_test.val_seconds(r) == 336.0  # 168 x 2.0

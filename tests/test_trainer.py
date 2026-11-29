@@ -43,6 +43,7 @@ def test_warmup_schedule_applied_lrs():
     lrs = [r["lr"] for r in out]
     assert lrs[0] == pytest.approx(1e-3 / 4)  # iteration 1
     assert lrs[3] == pytest.approx(1e-3)  # iteration = warmup
+    assert lrs[4] == pytest.approx(1e-3 * 0.5 * (1 + math.cos(math.pi / 6)))  # warmup + 1
     assert lrs[-1] == 0.0  # the last step runs at lr 0
     assert lrs[:4] == sorted(lrs[:4]) and lrs[3:] == sorted(lrs[3:], reverse=True)
 
@@ -137,3 +138,52 @@ def test_state_dict_round_trip_continues_identically():
     rest = [tr2.step(next(b)) for _ in range(2)]
     assert [r["loss"] for r in rest] == [r["loss"] for r in full[3:]]
     assert [r["lr"] for r in rest] == [r["lr"] for r in full[3:]]
+
+
+def scaled(c, scale=1024.0):
+    """A Trainer with a stand in enabled GradScaler on CPU (autocast stays off)."""
+    torch.manual_seed(0)
+    tr = Trainer(build_model(c), c, CPU)
+    tr.scaler = torch.amp.GradScaler("cpu", init_scale=scale, enabled=True)
+    return tr
+
+
+def test_norm_is_unscaled_with_a_scaler():
+    _, plain = run(cfg(track_norm=True), 1)
+    tr = scaled(cfg(track_norm=True))
+    r = tr.step(next(batches()))
+    assert r["grad_norm"] == pytest.approx(plain[0]["grad_norm"], rel=1e-5)
+    assert r["loss"] == plain[0]["loss"] and r["skipped"] is False
+
+
+def events_of_one_step(c, monkeypatch):
+    """The order of unscale_ and clip_grad_norm_ calls in one step. GradScaler.step calls
+    unscale_ itself when the Trainer did not, as train_loop always did."""
+    from common import training
+
+    tr = scaled(c)
+    events = []
+    real_unscale, real_clip = tr.scaler.unscale_, torch.nn.utils.clip_grad_norm_
+    monkeypatch.setattr(tr.scaler, "unscale_",
+                        lambda opt: (events.append("unscale"), real_unscale(opt))[1])
+    monkeypatch.setattr(training.torch.nn.utils, "clip_grad_norm_",
+                        lambda *a, **k: (events.append("clip"), real_clip(*a, **k))[1])
+    tr.step(next(batches()))
+    return events
+
+
+def test_no_unscale_when_norm_and_clip_are_off(monkeypatch):
+    assert events_of_one_step(cfg(), monkeypatch) == ["unscale"]  # only inside scaler.step
+    assert events_of_one_step(cfg(grad_clip=1.0), monkeypatch) == ["unscale", "clip"]
+    assert events_of_one_step(cfg(track_norm=True), monkeypatch) == ["unscale", "clip"]
+
+
+def test_clip_placeholder_zero_still_updates_the_weights():
+    c = cfg(grad_clip=0.0, track_norm=True)
+    torch.manual_seed(0)
+    tr = Trainer(build_model(c), c, CPU)
+    before = [p.detach().clone() for p in tr.model.parameters()]
+    r = tr.step(next(batches()))
+    assert r["grad_norm"] > 0  # the norm is tracked, but nothing is clipped
+    changed = [not torch.equal(a, p) for a, p in zip(before, tr.model.parameters(), strict=True)]
+    assert sum(changed) > len(changed) // 2
