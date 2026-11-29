@@ -30,7 +30,7 @@ Empirical study (controlled, patient-level, with costs) plus a system (research 
 | Machine | Dell Precision 5550, Quadro T2000 Max-Q 4 GB, Linux |
 | Data | BraTS 2023 GLI, local copy (path: not recorded yet), licence to be checked |
 | Writing | LaTeX (XeLaTeX), biblatex |
-| Git | Human pushes and opens PRs |
+| Git | AI pushes and opens PRs with the description; human merges (changed 2026-11-29) |
 | AI tools | Claude Code |
 | Language style | Plain, short sentences |
 | Spelling | Undecided (proposal uses British) |

@@ -1,6 +1,6 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 4 done and reviewed on `feat/port-data-layer` (spec 0002; review fixes committed); next: human pushes and opens the PR, then Step 5 in a new chat
+**Current phase:** Step 4 merged into `main` (PR #3 and #4, plus lint fix 53de3c4); next: Step 5 tracer bullet in a new chat (`/architect tracer bullet`)
 **Last updated:** 2026-11-29
 
 ## Done
@@ -88,7 +88,6 @@
 - Nothing.
 
 ## Next
-- **Human, close Step 4**: `git push -u origin feat/port-data-layer`, then open the PR to `main` with the `/document pr` text (printed in chat; rerun `/document pr` if lost).
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 5 tracer bullet (ports `training.py` stripped; `RunRecord` uses `extra_keys=`).
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.

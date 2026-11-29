@@ -26,7 +26,7 @@ Before doing anything:
 How we work (same as qarar-research):
 - One milestone per chat. Finish, report, stop.
 - Take the recommended option without asking me. Record it as "AI default, human may override"
-  and list those choices in the final report. Human-only: GPU and long runs, the test set, pushing.
+  and list those choices in the final report. Human-only: GPU and long runs, the test set, merging PRs (the AI pushes and opens them).
 - Before the chat ends, save the work in the tracker, whats-built and the AI memory.
 - Use the skills in .claude/skills/ in this order for a milestone:
   /scope (what is next) -> /architect (decisions, writes the spec in docs/specs/thesis/NNNN-*/)
