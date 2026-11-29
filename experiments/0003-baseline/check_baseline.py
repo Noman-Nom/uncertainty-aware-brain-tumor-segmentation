@@ -35,6 +35,9 @@ def check_best(run_dir, rec):
     p = []
     history = rec.get("val_history") or []
     if history:
+        # exact equality is right: training and the resume both take these floats from the
+        # same validate() result (val_log.csv keeps repr, JSON round trips a float exactly);
+        # it would break if val_history were ever rounded or held a NaN score
         top = max(v["score"] for v in history)
         first = next(v["iteration"] for v in history if v["score"] == top)
         if rec.get("best_score") != top:  # exact: both are the same float
@@ -43,11 +46,15 @@ def check_best(run_dir, rec):
             p.append(f"best_iteration {rec.get('best_iteration')} is not {first}, the first "
                      "val point with the highest score (a tie keeps the earlier)")
     best_pt = run_dir / "checkpoints" / "best.pt"
-    if best_pt.is_file():
-        b_it = load_checkpoint(best_pt)["iteration"]
-        if b_it != rec.get("best_iteration"):
-            p.append(f"best.pt holds iteration {b_it}, not best_iteration "
+    if not best_pt.is_file():
+        p.append("no checkpoints/best.pt")
+    else:
+        b = load_checkpoint(best_pt)
+        if b["iteration"] != rec.get("best_iteration"):
+            p.append(f"best.pt holds iteration {b['iteration']}, not best_iteration "
                      f"{rec.get('best_iteration')}")
+        if b["score"] != rec.get("best_score"):
+            p.append(f"best.pt holds score {b['score']}, not best_score {rec.get('best_score')}")
     for o in rec.get("orphans") or []:
         if o.get("kind", "orphan") == "orphan":  # an entry without a kind predates task 11a
             p.append(f"a resume found an orphan best.pt (iteration {o.get('iteration')}, kept "
@@ -72,10 +79,9 @@ def check_run(run_dir, cache_dir=None, structure_only=False):
         p.append(f"val points {points} are not {want_points}")
     if rec.get("best_iteration") not in points:
         p.append(f"best_iteration {rec.get('best_iteration')} is not a val point")
-    for name in ("best.pt", "last.pt"):
-        if not (run_dir / "checkpoints" / name).is_file():
-            p.append(f"no checkpoints/{name}")
-    p += check_best(run_dir, rec)
+    if not (run_dir / "checkpoints" / "last.pt").is_file():
+        p.append("no checkpoints/last.pt")
+    p += check_best(run_dir, rec)  # also reports a missing best.pt
 
     # case lists against splits.csv (no leakage, AC-8)
     split_of = {}

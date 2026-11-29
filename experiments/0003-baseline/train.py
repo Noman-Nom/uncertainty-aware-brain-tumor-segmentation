@@ -533,10 +533,15 @@ def prepare_resume(args):
         os.replace(best_pt, best_pt.with_name(name))
         orphans.append({"kind": "orphan", "file": name, "iteration": b_it})
         print(f"WARNING: best.pt (iteration {b_it}) is newer than last.pt ({k}); kept as {name}")
+        if state["best_iteration"] != k:
+            # AC-12 keeps the best from last.pt, but the orphan overwrote its weights
+            print(f"WARNING: no file holds the best weights (iteration "
+                  f"{state['best_iteration']}); check_baseline.py will fail this run, so a "
+                  "fresh run is needed for the thesis")
         b_it = None
     if state["best_iteration"] == k and (b_it is None or b_it < k):
         # a crash between the last.pt and best.pt writes: last.pt holds the best weights
-        _atomic_save(best_state(state["model"], k, old["config_hash"], state["best_score"]),
+        _atomic_save(best_state(state["model"], k, state["config_hash"], state["best_score"]),
                      best_pt)
         orphans.append({"kind": "best_from_last", "iteration": k})
         print(f"rebuilt best.pt from last.pt (iteration {k})")
