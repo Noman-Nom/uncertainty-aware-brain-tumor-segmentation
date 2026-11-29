@@ -52,7 +52,9 @@ Specs live in `docs/specs/thesis/NNNN-title/` (`index.md` is the build spec, `ve
 - **Worked examples.** The sibling repo `/media/noman/E0948A169489EF7A/qarar-research` shows the full workflow done end to end: specs in `docs/specs/thesis/0001-tracer-bullet/` to `0006-multi-seed-confirmation/` (each with `index.md`, `verify.md`, `rationale.md`), reviews in `docs/reviews/`, runbooks `experiments/*/KAGGLE.md`, the literature record `docs/literature/review-notes.md` and `test-gate.md`. Read them for format and rigour only. Never copy their numbers, decisions or results here, and never edit that repo.
 - **Never poll a long command.** Do not run a full training or long test suite and wait. Run fast gates only. For anything slow, print the command and ask the human to run it and paste the last two lines.
 - **Read narrowly.** Prefer `grep`, `sed -n` and `tail`. Never print a log longer than about 20 lines.
-- **One milestone per chat.** Finish, report, stop.
+- **One milestone per chat.** Finish, report, stop. Do not start a second milestone in the same chat, even if there is time.
+- **Take the recommended option. Do not ask.** When a choice comes up, pick the option you would recommend, do it, and record it in the right file (ADR, spec, tracker) as "AI default, human may override" with the reason. List these choices in the end-of-chat report so the human can overrule. The human-only rules stay human-only: GPU, Kaggle and long runs, opening the test set, writing `docs/literature/test-gate.md`, pushing. A fact only the human knows (supervisor answers, data terms) is recorded as "to confirm" and work continues around it. (Rule set by the human 2026-11-29.)
+- **Save every piece of work before the chat ends.** Update `context/progress-tracker.md`, `docs/whats-built.md` and the AI memory project-state note in the same change, so the next chat loses nothing.
 - **Announce before building.** Name every file or chapter you will create before you create it.
 - **Explain with examples.** State the rule, then show it on real names, files and numbers.
 - **Functionality first.** Right logic and result first, polish later.
@@ -66,8 +68,9 @@ Specs live in `docs/specs/thesis/NNNN-title/` (`index.md` is the build spec, `ve
 - integration: on
 - branch prefix: `feat/` (also `exp/`, `write/`, `fix/`, `docs/`, `chore/`)
 - commit: per milestone, Conventional Commits (see CONTRIBUTING.md)
-- The human pushes and opens pull requests. The AI prints the commands and a paste-ready PR summary and does not run them.
-- **No pull request for small changes.** Small means docs only, tracker or scope ticks, typo and wording fixes (no code in `experiments/`, no tests, no thesis chapter, no ADR). Commit them straight on `main` and print only `git push`. Open a branch and PR for a milestone: code, experiments, tests, specs, ADRs, chapters, CI.
+- The human pushes and opens pull requests. The AI commits, prints the commands (and, for a PR, a paste-ready summary) and does not run them.
+- **Default: commit straight on `main`** and print only `git push`. This covers docs, ADRs, specs, decisions, tracker and scope ticks, literature notes, and the Python environment (kickoff Steps 1 to 3).
+- **Branch and PR only for an important milestone:** new experiment code with its tests and results (kickoff Steps 4 to 7: data layer port, tracer bullet, baseline, uncertainty and error detection), the frozen protocol before the test set, and each thesis chapter (Step 8). (Rule set by the human 2026-11-29.)
 
 ## Tooling
 

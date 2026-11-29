@@ -9,7 +9,7 @@ Read `context/project-overview.md`, `AGENTS.md` and `context/progress-tracker.md
     # export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-thesis UV_LINK_MODE=copy
 
 ## Branches
-`main` is the last good state. Milestones (code, experiments, tests, specs, ADRs, chapters, CI) go on a branch and a pull request. Small changes (docs only, tracker or scope ticks, typos) may be committed straight on `main`. Names: `feat/<scope>-<desc>`, `exp/<name>`, `write/<chapter>`, `fix/...`, `chore/...`, `docs/...`. One branch per unit of work.
+`main` is the last good state. By default work is committed straight on `main` (docs, ADRs, specs, tracker, literature notes, the Python environment). Only important milestones go on a branch and a pull request: new experiment code with tests and results, the frozen protocol before the test set, and thesis chapters (see `AGENTS.md`, Git). Names: `feat/<scope>-<desc>`, `exp/<name>`, `write/<chapter>`, `fix/...`, `chore/...`, `docs/...`. One branch per unit of work.
 
 ## Commits
 Conventional Commits: `<type>(<scope>): <imperative summary>`.

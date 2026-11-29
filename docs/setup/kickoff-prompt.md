@@ -25,6 +25,9 @@ Before doing anything:
 
 How we work (same as qarar-research):
 - One milestone per chat. Finish, report, stop.
+- Take the recommended option without asking me. Record it as "AI default, human may override"
+  and list those choices in the final report. Human-only: GPU and long runs, the test set, pushing.
+- Before the chat ends, save the work in the tracker, whats-built and the AI memory.
 - Use the skills in .claude/skills/ in this order for a milestone:
   /scope (what is next) -> /architect (decisions, writes the spec in docs/specs/thesis/NNNN-*/)
   -> /develop (build from the spec) -> /check verify -> /test -> /check review
@@ -35,9 +38,10 @@ How we work (same as qarar-research):
 - Never invent a citation, a number or a result. If unsure, say so and ask.
 - Read narrowly (grep, sed -n, tail). Never print more than about 20 lines of a log.
 - `git add` explicit paths only (the path has a space, so quote it). Never push, never open a
-  PR. Print the commands and a paste-ready PR summary.
-- Small changes (docs only, tracker ticks) go straight on main. Code, tests, specs, ADRs and
-  chapters go on a branch with a PR.
+  PR. Print the commands.
+- Default: commit straight on main and print `git push`. A branch and a PR (with a paste-ready
+  summary) only for important milestones: experiment code with tests and results (Steps 4 to 7),
+  the frozen protocol, thesis chapters.
 - Plain language, short sentences, examples with real file names and numbers.
 
 Sibling thesis rules (qarar-research, same supervisor, same BraTS 2023 GLI data, same laptop):

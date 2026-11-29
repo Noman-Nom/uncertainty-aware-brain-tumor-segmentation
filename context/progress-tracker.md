@@ -4,6 +4,10 @@
 **Last updated:** 2026-11-29
 
 ## Done
+### Working rules updated (2026-11-29, on `main`)
+- `AGENTS.md`, `CONTRIBUTING.md`, kickoff Part A: the AI takes the recommended option without asking and lists it for override; commit straight on `main` by default; PRs only for Steps 4 to 8 milestones; save tracker, whats-built and memory before each chat ends.
+- PR #2 (Step 1 decisions) merged as `72026de`.
+
 ### Step 1: human decisions (2026-11-29, branch `docs/step1-decisions`)
 1. ADR 0001 (uv, Python 3.12, PyTorch, MONAI, TOML configs): **Accepted** as written.
 2. ADR 0002 (compute): **Accepted, revised**. Laptop for development and every RQ5 cost number; Kaggle for full training and full TTA. Kaggle quota is shared with the sibling. No BraTS upload until the terms are confirmed.
@@ -48,7 +52,6 @@
 - Nothing.
 
 ## Next
-- Push `docs/step1-decisions` and open its PR.
 - Step 2: Python environment (ADR 0001), branch `chore/python-env`.
 - Step 4 must add: the no-write test for `BRATS_DATA_DIR`, the image diagonal in mm from our audit (HD95 penalty), our split seed and the stratification rule.
 - Step 3 must check: whether BraTS uses a fixed HD95 penalty for empty masks (unverified).
