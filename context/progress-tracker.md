@@ -1,9 +1,18 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Foundation decisions taken (Step 1 done); next is the Python environment (Step 2)
+**Current phase:** Python environment built (Step 2 done); next is the literature map (Step 3)
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 2: Python environment (2026-11-29, on `main`)
+- `pyproject.toml`, `.python-version` (3.12), `uv.lock` (46 packages), venv in `$HOME/.venvs/anit-thesis`.
+- Resolved: torch 2.15.0+cu132, MONAI 1.6.2, NiBabel 5.5.0, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.1; dev: pytest 9.2.0, ruff 0.17.6, hypothesis 6.170.24.
+- `tests/test_env_smoke.py`: 2 fast tests (imports, CPU U-Net shape) and 3 slow ones (AC-2 CUDA + sm_75, AC-3 AMP pass under 4 GB, AC-4 NiBabel loads one case).
+- Fast gates run by the AI: `uv lock --check` ok, `ruff check .` all passed, `pytest -q` 2 passed, 3 deselected. Quick check: `torch.cuda.is_available()` True and `sm_75` in the arch list (CUDA runtime 13.2, driver 580.178 / CUDA 13.0). No GPU kernel has run yet; the slow AC-3 test is the first real proof.
+- Not run by the AI: the slow tests (AC-3 peak memory, AC-4 data load). The human runs `uv run pytest -q -m slow -s`.
+- AI defaults, human may override: (1) committed on `main`, not the `chore/python-env` branch the kickoff prompt names, because AGENTS.md (newer) puts Steps 1 to 3 on `main`; (2) no separate spec, ADR 0001 acceptance criteria are the spec; (3) latest versions resolved (torch 2.15.0, the sibling has 2.14.1); (4) the AC-4 test reads `BRATS_DATA_DIR` from `.env` with a few stdlib lines, no python-dotenv; (5) ruff excludes `.claude/` (vendored skills) and selects E, F, W, I, B, UP; (6) the /architect, /develop, /check, /test, /sync skills and the modern-python and python-testing-patterns skills were not loaded, the ADR was specific enough.
+- CI note: the `python` job now starts on push and downloads the CUDA torch wheels (several GB); if that is too slow, an ADR could switch CI to the CPU wheel.
+
 ### Working rules updated (2026-11-29, on `main`)
 - `AGENTS.md`, `CONTRIBUTING.md`, kickoff Part A: the AI takes the recommended option without asking and lists it for override; commit straight on `main` by default; PRs only for Steps 4 to 8 milestones; save tracker, whats-built and memory before each chat ends.
 - PR #2 (Step 1 decisions) merged as `72026de`.
@@ -52,7 +61,8 @@
 - Nothing.
 
 ## Next
-- Step 2: Python environment (ADR 0001), branch `chore/python-env`.
+- Human: run the slow env tests (`uv run pytest -q -m slow -s`) and paste the last two lines; record the AC-3 peak memory.
+- Step 3: literature map.
 - Step 4 must add: the no-write test for `BRATS_DATA_DIR`, the image diagonal in mm from our audit (HD95 penalty), our split seed and the stratification rule.
 - Step 3 must check: whether BraTS uses a fixed HD95 penalty for empty masks (unverified).
 - Supervisor reads the proposal.

@@ -1,0 +1,43 @@
+[project]
+name = "anit-thesis"
+version = "0.1.0"
+description = "Uncertainty-aware brain tumour segmentation (TTA vs single-pass), master's thesis code"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "monai>=1.6.2",
+    "nibabel>=5.5.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "scipy>=1.18.1",
+    "torch>=2.15.0",
+]
+
+[tool.uv]
+# Not a package: experiments/ is put on the path by pytest (ADR 0001).
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["experiments"]
+addopts = "-m 'not slow'"
+markers = [
+    "slow: slow, GPU or data test; the human runs it with -m slow",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Vendored skills are not ours to edit (AGENTS.md).
+extend-exclude = [".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# EXE002: the repo is on NTFS, where every file looks executable (ADR 0001).
+ignore = ["EXE002"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.24",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

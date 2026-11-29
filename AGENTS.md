@@ -4,8 +4,8 @@ Master's thesis (NUST MISIS, 09.04.01 Data Science; student Anit Hussain, superv
 
 ## Stack
 
-- **Language / runtime**: Python 3.12 with PyTorch and MONAI (proposed in ADR 0001; versions pinned when the environment is created in milestone 2)
-- **Environment**: uv with a committed `uv.lock` (planned; not created yet). The repo is on NTFS, so the venv lives outside it: set `UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-thesis` and `UV_LINK_MODE=copy` before any `uv` command (ADR 0001, proposed)
+- **Language / runtime**: Python 3.12 with PyTorch and MONAI (ADR 0001, accepted; exact versions in `uv.lock` and `docs/whats-built.md`)
+- **Environment**: uv with a committed `uv.lock` (created 2026-11-29). The repo is on NTFS, so the venv lives outside it: set `UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-thesis` and `UV_LINK_MODE=copy` before any `uv` command (ADR 0001)
 - **Writing**: LaTeX, XeLaTeX with Times New Roman, biblatex + biber, citations in `writing/refs.bib`
 - **Web demo (later)**: FastAPI backend and React frontend in `app/`, with its own nested AGENTS.md once it exists
 - **Hardware**: Dell Precision 5550, Quadro T2000 Max-Q, 4 GB VRAM, Linux. Everything must fit this unless an ADR says otherwise.
@@ -22,7 +22,11 @@ The research pipeline has stages S0 to S10: audit, split, preprocess, train, sin
 
     cd writing/proposal && latexmk -xelatex proposal.tex   # build the proposal PDF
     latexmk -C                                             # clean build files (same folder)
-    # Experiments, tests, lint: not created yet (milestone 2 adds them here)
+    export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/anit-thesis UV_LINK_MODE=copy   # before every uv command
+    uv sync --frozen                                       # build the environment from uv.lock
+    uv run ruff check .                                    # lint (fast gate)
+    uv run pytest -q                                       # fast tests (slow ones skipped)
+    uv run pytest -q -m slow -s                            # GPU and data tests: the human runs these
 
 ## Specs and decisions
 
@@ -75,7 +79,7 @@ Specs live in `docs/specs/thesis/NNNN-title/` (`index.md` is the build spec, `ve
 ## Tooling
 
 - **Installed**: XeLaTeX, latexmk, biber. A pre-commit hook in `.githooks/` blocks secrets, MRI data and large files (enable with `git config core.hooksPath .githooks`; already set in this clone).
-- **Planned**: uv, ruff, pytest (ADR 0001, proposed).
+- **Installed (2026-11-29, ADR 0001)**: uv, ruff, pytest, hypothesis, in `$HOME/.venvs/anit-thesis`. Config in `pyproject.toml`.
 - **CI** (`.github/workflows/ci.yml`), three jobs: `repo-safety` (blocks MRI, weights, secrets, files over 5 MB), `writing-pdf` (builds the proposal), `python` (`uv sync --frozen`, ruff, fast tests; starts once `pyproject.toml` and `uv.lock` are committed).
 - Testing convention: pytest, fast tests in `tests/`, slow tests marked and run by the human.
 

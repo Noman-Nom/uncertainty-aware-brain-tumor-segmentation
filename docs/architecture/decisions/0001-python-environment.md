@@ -1,7 +1,7 @@
 # 0001. Python environment: uv with a lockfile, Python 3.12, PyTorch, MONAI, NiBabel
 
 **Date**: 2026-11-25
-**Status**: Accepted 2026-11-29 by the human, as written (kickoff Step 1). Nothing installed yet; Step 2 builds it.
+**Status**: Accepted 2026-11-29 by the human, as written (kickoff Step 1). Installed 2026-11-29 (Step 2); resolved versions in `docs/whats-built.md` section C.
 
 ## Summary
 

@@ -11,6 +11,7 @@ Format: Keep a Changelog. One entry per milestone.
 - Research pipeline design (S0 to S10) and planned experiment folders.
 - ADR 0001 (Python environment) and ADR 0002 (compute budget), both proposed.
 - CI `repo-safety` job; `data/splits/` folder.
+- Python environment (ADR 0001): `pyproject.toml`, `uv.lock`, ruff and pytest config, `tests/test_env_smoke.py`.
 
 ### Changed
 - `.gitignore` covers more data and weight formats, raw BraTS folders and `writing/tables/`.
