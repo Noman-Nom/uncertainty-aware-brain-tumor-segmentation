@@ -54,3 +54,25 @@ Milestone 3 runs on Kaggle by `KAGGLE.md`, only after the three gates in `index.
 - Fast gates at the end of milestone 1 code: ruff all passed; pytest 213 passed, 3 deselected.
 - Slow, yours (task 6): `uv run python experiments/0003-baseline/preprocess.py --splits train --limit 16` (last line `OK: 16 cases ... seconds_per_case ...`), then `uv run python experiments/0003-baseline/memory_test.py` (last two lines `wrote .../memory_test.json` and `PASS: patch <p>, <precision>` or `FAIL: no candidate fits 4 GB`) → AC-1, AC-5 to AC-7
 - Task 6 done 2026-11-29 (the human): `preprocess.py --splits train --limit 16` gave `OK: 16 cases ... seconds_per_case 1.202`; `memory_test.py` gave `PASS: patch 128, amp` (run 20261129-183230-113b0698, commit 2f4e638). Committed as `experiments/0003-baseline/memory_test.laptop.json`; config filled; `test_config_matches_the_committed_laptop_memory_test` locks the match → AC-1, AC-5 to AC-7
+
+## Milestone 2 build notes (2026-11-29, /develop)
+- The checks the table names `tests/test_baseline.py` live in `tests/test_baseline_train.py` (36 tests, CPU, synthetic cache: 4 train cases, 4 val cases, patients 00001 and 00010 with two timepoints). The quick runs there use the hidden `--quick-iterations 50` (val and `last.pt` every 25, warm up 1).
+- Early crash: `test_resume_from_a_checkpoint_only_last` stops at 35 with `checkpoint_every = 10`; `last.pt` is from 30 with score None, and the resume cuts 4 train rows and keeps only the iteration 25 val rows → AC-12.
+- Leakage: a val case listed as train plus a shared patient (`test_a_val_case_in_the_train_list_is_refused`), and a manifest row marked `test` (`test_a_test_case_in_the_cache_is_refused`), each exit 2 → AC-1, AC-8.
+- Length rule: `iterations_rule` returns None when 20,000 does not fit; the step down to a fallback patch is then yours (a new pilot), and `train.py` prints that and exits 2 → AC-10.
+- Fast gates at the end of milestone 2 code: ruff all passed; pytest 250 passed, 3 deselected.
+
+### Value sourcing checks (milestone 2)
+- [ ] Length rule reads the pilot, not the laptop: `test_check_config_memory_test_and_timing_matches` uses `seconds_per_case`, `s_per_iter` and `val_s` from the timing dict, and `cache_cases` = train + val count of `splits.csv` (1,070 for ours, `n_cache_cases`) → AC-10
+- [ ] A timing file for another patch or precision is refused → AC-10
+- [ ] `warmup` is derived: a config with `warmup != iterations // 50` gives exit 2 (`test_check_config_refuses`) → AC-9
+- [ ] Selection cases come from `[data] select_timepoints`: the quick run's `val_cases` are timepoint 000 only, train cases both timepoints (`test_quick_run_finishes_ok`) → AC-8, AC-11
+- [ ] `--cache-dir` changes the cache path but not the config hash (`test_cache_dir_flag_does_not_change_the_hash`) → AC-1, AC-14
+- [ ] The table averages a patient's timepoints first, on a known answer (0.8, not 0.767) → AC-16
+
+### Slow, yours (task 11, laptop GPU, a few minutes)
+- [ ] `uv run python experiments/0003-baseline/preprocess.py --splits val --limit 8` (8 rather than 4, so at least 4 timepoint 000 cases are cached; last line `OK: ...`) → AC-1
+- [ ] `uv run python experiments/0003-baseline/train.py --quick` (the default `--memory-test` is the committed laptop file; last line `OK: results/0003-baseline/<run_id>`) → AC-14
+- [ ] `uv run python experiments/0003-baseline/evaluate.py --run R` (last line `wrote R/metrics_val.csv (24 rows, 8 cases)` or similar) → AC-15
+- [ ] `uv run python experiments/0003-baseline/make_table.py --run R` (`wrote writing/tables/0003-baseline-val.tex ...`) → AC-16
+- [ ] `uv run python experiments/0003-baseline/check_baseline.py R --structure-only` (`PASS: R (structure only)`) → AC-18

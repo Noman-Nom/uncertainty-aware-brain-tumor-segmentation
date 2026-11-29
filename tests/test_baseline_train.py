@@ -393,6 +393,33 @@ def test_resume_finishes_and_cuts_the_logs(interrupted):
     assert rec["wall_time_s"] > before["wall_time_s"]
 
 
+def test_resume_from_a_checkpoint_only_last(env, tmp_path, monkeypatch):
+    """The real run's case: last.pt at a checkpoint_every point that is not a val point."""
+    orig = train.quick_config
+
+    def every_10(cfg, n=train.QUICK_ITERATIONS):
+        out = orig(cfg, n)
+        out["train"]["checkpoint_every"] = 10
+        return out
+
+    monkeypatch.setattr(train, "quick_config", every_10)
+    stop_at(monkeypatch, 35, KeyboardInterrupt())
+    code, run_dir = run_quick(env, tmp_path / "out")
+    assert code == 130
+    last = train.load_checkpoint(run_dir / "checkpoints" / "last.pt")
+    assert last["iteration"] == 30 and last["score"] is None
+    assert last["best_iteration"] == 25
+    assert {r["iteration"] for r in log_rows(run_dir, "val_log.csv")} == {"25"}
+    monkeypatch.undo()
+    assert resume(run_dir) == 0
+    rec = load_run(run_dir)
+    (entry,) = rec["resumes"]
+    assert entry["from_iteration"] == 30 and entry["cut_train_rows"] == 4  # 31 to 34
+    assert rec["status"] == "ok" and [v["iteration"] for v in rec["val_history"]] == [25, 50]
+    assert len(log_rows(run_dir, "val_log.csv")) == 2 * 3 * 3
+    assert [int(r["iteration"]) for r in log_rows(run_dir)] == list(range(1, N + 1))
+
+
 def test_resume_rebuilds_val_history_from_val_log(interrupted):
     rec = json.loads((interrupted / "run.json").read_text())
     rec["val_history"] = []  # a crash between the last.pt and run.json writes
