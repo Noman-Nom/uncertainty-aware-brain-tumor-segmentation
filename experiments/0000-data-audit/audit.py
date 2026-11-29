@@ -139,9 +139,10 @@ def audit_case(args):
                 # number of connected-ish pieces is skipped on purpose (slow); WT bbox only
             continue
         f = a.astype(np.float32)
-        if not np.isfinite(f).all():
+        finite = np.isfinite(f)
+        if not finite.all():
             prob.append(f"nan/inf {m}")
-        nz = f != 0
+        nz = (f != 0) & finite  # statistics use finite voxels only; the problem is logged above
         brains[m] = nz
         n = int(nz.sum())
         row[f"{m}_brain_vox"] = n

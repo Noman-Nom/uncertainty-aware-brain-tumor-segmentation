@@ -1,6 +1,6 @@
 # What's built
 
-**Last updated:** 2026-11-29, Step 4 data layer port (code, audit, split)
+**Last updated:** 2026-11-29, Step 4 data layer port (code, audit, split, review fixes: one shared training recipe, audit text copy in `data/audit-summary.md`)
 **Last full check:** the proposal builds with `latexmk -xelatex` to 7 pages. Fast gates pass: `ruff check .`, `pytest -q` (2 passed, 3 slow deselected); slow env tests 3 passed (human). pytest 11 passed after the Step 3 port. Citations verified (Step 3, `docs/literature/index.md`). Not run: CI, any experiment.
 
 | # | Feature | Status | What it gives you |

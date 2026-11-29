@@ -82,3 +82,18 @@ def test_audit_then_summarize_end_to_end(tmp_path, monkeypatch, synthetic_cases)
     text = (out / "summary.md").read_text()
     assert "## train: 4 cases, 4 patients" in text
     assert "HD95 empty penalty: " in text and "(grid 40x40x40 at 1x1x1 mm)" in text
+
+
+def test_audit_logs_nan_and_keeps_stats_finite(tmp_path, synthetic_cases):
+    """Review 2026-11-29: a NaN voxel is logged as a problem and left out of the statistics."""
+    import nibabel as nib
+    import numpy as np
+    from common.data import SUFFIX
+    data, _, train, _ = synthetic_cases
+    f = data / train[0] / f"{train[0]}-{SUFFIX['T1n']}.nii.gz"
+    img = np.asarray(nib.load(f).dataobj, dtype=np.float32)
+    img[20, 20, 20] = np.nan
+    nib.save(nib.Nifti1Image(img, np.eye(4)), f)
+    r = audit.audit_case(("train", str(data / train[0])))
+    assert "nan/inf t1n" in r["problems"]
+    assert all(np.isfinite(r[f"t1n_{s}"]) for s in ("min", "max", "mean", "std", "p99"))

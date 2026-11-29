@@ -1,9 +1,14 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 4 done on `feat/port-data-layer` (spec 0002, code + audit + split); next: /check review in a fresh session, /document pr, push and PR, then Step 5
+**Current phase:** Step 4 done and reviewed on `feat/port-data-layer` (spec 0002; review fixes committed); next: human pushes and opens the PR, then Step 5 in a new chat
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 4 review and fixes (2026-11-29, branch `feat/port-data-layer`)
+- `/check review` on Sonnet: Approve with nits, 0 blockers, 0 major, 5 minor, 7 nits (`docs/reviews/2026-11-29-feat-port-data-layer.md`).
+- All 5 minors fixed: one shared training recipe `_train_recipe` for the raw and cached paths (flip and intensity on both, label float32 on both, test `test_raw_and_cached_train_paths_match`); audit stats use finite voxels only (test `test_audit_logs_nan_and_keeps_stats_finite`); audit text copy committed as `data/audit-summary.md` with the `cases.csv` sha256; stale lines in `experiments/AGENTS.md` fixed; effect size and Spearman marked planned for Step 7.
+- Gates: ruff all passed; pytest 101 passed, 3 deselected.
+- AI defaults, human may override: (1) Opus taken as the author model, review on Sonnet, no confirm question; (2) the 7 nits left for later; (3) no scope box ticked (no scope row for the data layer port).
 ### Step 4 part B: audit and split (2026-11-29, branch `feat/port-data-layer`)
 - Audit run by the human: 1,251 cases, 1,133 patients (118 with two timepoints), one grid 240x240x155 at 1 mm, LPS, labels only {0,1,2,3}, ET empty 33, TC empty 6, WT empty 0, 10 cases with negative intensities (kept). Numbers in `data/DATA.md`.
 - `HD95_EMPTY_MM` = 373.13 mm, the diagonal of our audit grid (`common/metrics.py`, constants `AUDIT_SHAPE`, `AUDIT_SPACING_MM`).
@@ -83,7 +88,8 @@
 - Nothing.
 
 ## Next
-- **Human, close Step 4**: `/check review` in a fresh session on `feat/port-data-layer`, then `/document pr`, then push and open the PR.
+- **Human, close Step 4**: `git push -u origin feat/port-data-layer`, then open the PR to `main` with the `/document pr` text (printed in chat; rerun `/document pr` if lost).
+- Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 5 tracer bullet (ports `training.py` stripped; `RunRecord` uses `extra_keys=`).
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).

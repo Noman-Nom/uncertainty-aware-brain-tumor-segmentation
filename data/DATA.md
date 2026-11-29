@@ -7,7 +7,7 @@
 | Version / date downloaded | Not recorded |
 | Local path | The sibling's copy `/media/noman/E0948A169489EF7A/qarar-research/ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData/`, set as `BRATS_DATA_DIR` in `.env` (decided 2026-11-29). **Read only, enforced by code**: the NTFS folder is writable by everyone, so every writer calls `assert_writable_output` (`experiments/common/data.py`), which refuses any path under `BRATS_DATA_DIR`; `tests/test_no_write.py` checks it (spec 0002, built 2026-11-29) |
 | Hash (sha256) | Not computed. The sha256 manifest is deferred (spec 0002, decision 8) to before the first Kaggle upload |
-| Size | Size on disk not recorded. **Our audit (run by the human 2026-11-29, `results/0000-data-audit/summary.md`):** 1,251 labelled cases from **1,133 patients**; 1,015 patients with one case and 118 with two (timepoints 000 and 001). Every case is 240 x 240 x 155 voxels at 1 x 1 x 1 mm, orientation LPS, all four sequences present |
+| Size | Size on disk not recorded. **Our audit (run by the human 2026-11-29, `results/0000-data-audit/summary.md`, committed text copy `data/audit-summary.md`, `cases.csv` sha256 `205a9a1b...65ea0f`):** 1,251 labelled cases from **1,133 patients**; 1,015 patients with one case and 118 with two (timepoints 000 and 001). Every case is 240 x 240 x 155 voxels at 1 x 1 x 1 mm, orientation LPS, all four sequences present |
 | Download | Already downloaded manually; command not recorded |
 | Ethics approval | Unknown, ask supervisor |
 | Known issues | Separate BraTS validation set appears to have no reference masks, so it is not used for supervised metrics |
