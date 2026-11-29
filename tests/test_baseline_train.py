@@ -393,8 +393,9 @@ def test_resume_finishes_and_cuts_the_logs(interrupted):
     assert rec["wall_time_s"] > before["wall_time_s"]
 
 
-def test_resume_from_a_checkpoint_only_last(env, tmp_path, monkeypatch):
-    """The real run's case: last.pt at a checkpoint_every point that is not a val point."""
+@pytest.fixture
+def checkpoint_only(env, tmp_path, monkeypatch):
+    """The real run's case: last.pt at a checkpoint_every point (30) that is not a val point."""
     orig = train.quick_config
 
     def every_10(cfg, n=train.QUICK_ITERATIONS):
@@ -411,6 +412,11 @@ def test_resume_from_a_checkpoint_only_last(env, tmp_path, monkeypatch):
     assert last["best_iteration"] == 25
     assert {r["iteration"] for r in log_rows(run_dir, "val_log.csv")} == {"25"}
     monkeypatch.undo()
+    return run_dir
+
+
+def test_resume_from_a_checkpoint_only_last(checkpoint_only):
+    run_dir = checkpoint_only
     assert resume(run_dir) == 0
     rec = load_run(run_dir)
     (entry,) = rec["resumes"]
@@ -418,6 +424,15 @@ def test_resume_from_a_checkpoint_only_last(env, tmp_path, monkeypatch):
     assert rec["status"] == "ok" and [v["iteration"] for v in rec["val_history"]] == [25, 50]
     assert len(log_rows(run_dir, "val_log.csv")) == 2 * 3 * 3
     assert [int(r["iteration"]) for r in log_rows(run_dir)] == list(range(1, N + 1))
+
+
+def test_a_checkpoint_only_last_leaves_best_alone(checkpoint_only):
+    """last.pt (30) is not the best point (25): no rebuild, no orphan."""
+    best_pt = checkpoint_only / "checkpoints" / "best.pt"
+    before = best_pt.read_bytes()
+    _, rec, *_ = prepare(checkpoint_only)
+    assert best_pt.read_bytes() == before and rec.data["orphans"] == []
+    assert rec.data["best_iteration"] == 25
 
 
 def test_resume_rebuilds_val_history_from_val_log(interrupted):
@@ -503,9 +518,15 @@ def test_resume_after_the_rebuild_finishes_and_passes(crashed_before_best):
 def test_resume_rebuilds_an_older_best(interrupted):
     """last.pt is the best point but best.pt is older: the rebuild also applies."""
     best = interrupted / "checkpoints" / "best.pt"
-    torch.save(dict(train.load_checkpoint(best), iteration=10), best)
+    old = train.load_checkpoint(best)
+    zeros = {k: torch.zeros_like(v) for k, v in old["model"].items()}  # other weights
+    torch.save(dict(old, model=zeros, iteration=10, score=0.1), best)
     _, rec, *_ = prepare(interrupted)
-    assert train.load_checkpoint(best)["iteration"] == 25
+    rebuilt = train.load_checkpoint(best)
+    last = train.load_checkpoint(interrupted / "checkpoints" / "last.pt")
+    assert rebuilt["iteration"] == 25 and rebuilt["score"] == last["best_score"]
+    assert all(torch.equal(rebuilt["model"][k], v) for k, v in last["model"].items())
+    assert not all(torch.equal(rebuilt["model"][k], v) for k, v in zeros.items())
     assert rec.data["orphans"] == [{"kind": "best_from_last", "iteration": 25}]
 
 
@@ -535,6 +556,23 @@ def test_resume_keeps_an_orphan_best(interrupted, capsys):
     assert train.load_checkpoint(best)["iteration"] == rec["best_iteration"]
     problems = check_baseline.check_best(interrupted, rec)
     assert len(problems) == 1 and "orphan best.pt (iteration 40" in problems[0]
+
+
+def test_an_orphan_when_last_is_not_the_best_point(checkpoint_only, capsys):
+    """AC-12 keeps the best from last.pt (25), but the orphan overwrote its weights: no
+    best.pt is left, a warning says so, and the check fails the run."""
+    best_pt = checkpoint_only / "checkpoints" / "best.pt"
+    torch.save(dict(train.load_checkpoint(best_pt), iteration=40), best_pt)  # newer than 30
+    _, rec, *_ = prepare(checkpoint_only)
+    out = capsys.readouterr().out
+    assert "newer than last.pt" in out and "no file holds the best weights" in out
+    assert not best_pt.exists()
+    assert rec.data["orphans"] == [{"kind": "orphan", "file": "best_orphan_40.pt",
+                                    "iteration": 40}]
+    assert rec.data["best_iteration"] == 25
+    problems = check_baseline.check_best(checkpoint_only, load_run(checkpoint_only))
+    assert any("orphan" in q for q in problems)
+    assert "no checkpoints/best.pt" in problems
 
 
 def test_a_resume_of_a_resume_carries_the_orphans(crashed_before_best, monkeypatch):
@@ -573,7 +611,7 @@ def test_check_best_finds_a_broken_tie(happy, tmp_path):
     hist = [dict(v, score=0.5) for v in load_run(happy)["val_history"]]  # a tie at 25 and 50
     copy, rec = _tampered(happy, tmp_path, val_history=hist, best_score=0.5, best_iteration=50)
     best = copy / "checkpoints" / "best.pt"
-    torch.save(dict(train.load_checkpoint(best), iteration=50), best)
+    torch.save(dict(train.load_checkpoint(best), iteration=50, score=0.5), best)
     problems = check_baseline.check_best(copy, rec)
     assert len(problems) == 1 and "a tie keeps the earlier" in problems[0]
 
@@ -584,6 +622,22 @@ def test_check_best_finds_a_best_pt_of_another_iteration(happy, tmp_path):
     other = 75 - rec["best_iteration"]  # the other val point (25 or 50)
     torch.save(dict(train.load_checkpoint(best), iteration=other), best)
     assert any(f"holds iteration {other}" in q for q in check_baseline.check_best(copy, rec))
+
+
+def test_check_best_finds_a_best_pt_of_another_score(happy, tmp_path):
+    copy, rec = _tampered(happy, tmp_path)
+    best = copy / "checkpoints" / "best.pt"
+    torch.save(dict(train.load_checkpoint(best), score=0.123), best)
+    problems = check_baseline.check_best(copy, rec)
+    assert len(problems) == 1 and "holds score 0.123" in problems[0]
+
+
+def test_check_best_finds_a_missing_best_pt(happy, tmp_path):
+    copy, rec = _tampered(happy, tmp_path)
+    (copy / "checkpoints" / "best.pt").unlink()
+    assert check_baseline.check_best(copy, rec) == ["no checkpoints/best.pt"]
+    assert check_baseline.check_run(copy, structure_only=True).count(
+        "no checkpoints/best.pt") == 1  # one message, not two
 
 
 @pytest.mark.parametrize("entry", [{"kind": "orphan", "file": "best_orphan_40.pt",
