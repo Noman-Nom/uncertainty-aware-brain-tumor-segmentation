@@ -1,9 +1,15 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 milestone 2b merged (PR #8) and its review fixes merged (PR #9, 0b03827); next: milestone 3 (`KAGGLE.md` and the Kaggle pilot) in a new chat
+**Current phase:** Step 6 milestone 3 part 1: `KAGGLE.md` written (on `main`); next: you create the `GITHUB_READ_TOKEN` secret and run Kaggle Session A (the pilot)
 **Last updated:** 2026-11-30
 
 ## Done
+### Step 6 milestone 3 part 1: Kaggle runbook (2026-11-30, `/develop baseline`, on `main`)
+- `experiments/0003-baseline/KAGGLE.md`: two Kaggle sessions with one AI commit between them. Session A (pilot, pin a22f353): data check, 16 case cache, `memory_test.py --timing-only --patch 128 --precision amp`, cache size projection. AI commit: `timing.kaggle.json`, the rule's `iterations` (with `val_every`, `warmup`), ADR 0002 projection, Session B pin. Session B (full run): full cache, `--verify`, GPU name gate (must equal the pilot's GPU), `train.py`, `evaluate.py`, `make_table.py`, `check_baseline.py`; resume steps after a dead session.
+- Safety: the token comes from the Kaggle secret `GITHUB_READ_TOKEN`, is never printed and is removed from the remote after the fetch; every command runs through `run()`, which stops the notebook on a nonzero exit (a bare `!cmd` does not).
+- Checked: all Python cells parse; the data check run on the local copy passes (1,251 folders equal to `splits.csv`, no file missing). Not run: no Kaggle session yet. Spec task 12 and scope milestone 3 stay open.
+- Planning only (laptop speed, not Kaggle): 128 amp would project about 8.4 h for 50,000 iterations, so the rule will likely pick its maximum; the real number comes from Session A.
+- AI defaults, human may override: (1) two sessions, since `train.py` needs the pilot's file in the clone; (2) the data check compares folder names with `splits.csv` instead of rerunning the audit for the `cases.csv` sha256 (DATA.md updated, reason there); (3) pin by full SHA, fetched with `git fetch --depth 1 origin <SHA>`; (4) secret name `GITHUB_READ_TOKEN`; (5) cache at `/tmp/cache-0003`, output in `/kaggle/working/results/0003-baseline`; (6) GPU T4, not P100 (CUDA 13 libraries in `uv.lock`); (7) committed on `main`, since the change is docs only (spec allows it); (8) the Kaggle 12 h limit is taken from the spec; web sources agree but none is Kaggle's own page, so you check it in the session panel.
 ### Step 6 task 11a review fixes (2026-11-30, branch `fix/baseline-review-minors`): all 4 minors fixed
 - PR #9 merged as 0b03827; every branch commit is on `main` (checked).
 1. Orphan when `last.pt` is not the best point: spec AC-12 behaviour kept (best kept from `last.pt`, check fails the run); the resume now also prints that no file holds the best weights and a fresh run is needed; new test `test_an_orphan_when_last_is_not_the_best_point`.
@@ -199,8 +205,8 @@
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- Then Step 6 milestone 3 (new chat): `KAGGLE.md` and the Kaggle pilot, once the three gates are open.
-- Human (milestone 3 setup): create a read only GitHub token for this repo (fine grained, Contents: read) and store it in Kaggle Secrets; the repo stays private (decided 2026-11-30, the human agreed to give access). `KAGGLE.md` will name the secret.
+- Human: create the fine grained read only token (this repo only, Contents: read), store it in Kaggle Secrets as `GITHUB_READ_TOKEN`, confirm the dataset slug, check the quota, then run Session A of `experiments/0003-baseline/KAGGLE.md` and paste back the listed lines plus `timing.json`.
+- AI (next chat, after Session A): commit `timing.kaggle.json`, the rule's `iterations`, ADR 0002 projection, and the Session B pin in `KAGGLE.md`.
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).

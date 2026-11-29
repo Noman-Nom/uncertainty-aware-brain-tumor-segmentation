@@ -96,3 +96,13 @@ Each spec update check above now has a fast CPU test in `tests/test_baseline_tra
 - Resume of a resume: `test_a_resume_of_a_resume_carries_the_orphans` → AC-12
 - Check failures: `test_check_best_finds_a_score_that_is_not_the_highest`, `..._a_broken_tie`, `..._a_best_pt_of_another_iteration`, `test_check_best_fails_an_orphan` (also an old entry without a `kind`); `test_check_best_passes_the_happy_run` → AC-18
 - Gates: ruff passed; pytest 263 passed, 3 deselected. No GPU step is needed for 11a: the change is file order and bookkeeping, fully covered on CPU.
+
+### Build notes for milestone 3, task 12 part 1 (2026-11-30, `/develop baseline`, on `main`)
+`experiments/0003-baseline/KAGGLE.md` written. What is checked so far, and what waits on you:
+- [x] Every Python cell parses (`ast.parse` over the runbook's code blocks).
+- [x] The cell 2 data check, run on the local copy: 1,251 folders, equal to `splits.csv`, 0 of the 5 `.nii.gz` files missing.
+- [x] Session A pin `a22f353` holds all baseline code (no code change in the runbook commit).
+- [ ] You: create `GITHUB_READ_TOKEN` and run Session A; paste the lines it lists and download `timing.json` → AC-10
+- [ ] AI: commit `timing.kaggle.json`, the rule's `iterations`, `val_every`, `warmup`, the ADR 0002 projection, and the Session B pin → AC-10, AC-21
+- [ ] You: run Session B; `check_baseline.py` PASS → AC-17, AC-18, AC-20
+Task 12 stays unticked until Session B has run.

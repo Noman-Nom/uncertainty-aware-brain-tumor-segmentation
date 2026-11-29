@@ -44,5 +44,5 @@ Code, tests, the tracer bullet, the GPU memory test, pilot timing and every RQ5 
 - Inference cost per full grid case at patch 128 (inputs for Step 7, RQ5; not a result yet): single pass 3.78 s fp32 and 1.76 s fp16; 8 flip TTA 32.5 s fp32 and 16.4 s fp16.
 
 ### Kaggle
-Not measured yet. The `memory_test.py --timing-only --patch 128 --precision amp` pilot sets the training length (AC-10) once the three gates in spec 0004 are open.
+Not measured yet. The `memory_test.py --timing-only --patch 128 --precision amp` pilot sets the training length (AC-10). Runbook: `experiments/0003-baseline/KAGGLE.md` (written 2026-11-30): Session A (pilot) on a T4, then an AI commit with `timing.kaggle.json` and the rule's `iterations`, then Session B (full run, at most 11 projected hours). The pilot's numbers and the session projection go here after Session A.
 
