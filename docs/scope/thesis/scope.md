@@ -49,7 +49,7 @@ Proves the question is worth asking and that one tiny pipeline runs end to end.
   - [x] Your two GPU runs, compare, table and PDF (AC-2, AC-8, AC-10, AC-12, AC-14)
 - [x] Verify it: `/check verify tracer bullet`
 - [x] Test it: `/test tracer bullet`
-- [ ] Review it (fresh model): `/check review`
+- [x] Review it (fresh model): `/check review`
 - [ ] Document it: `/document tracer bullet`
 
 Later slices are filled in by `/scope` when they start.

@@ -4,6 +4,8 @@
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 5 review (2026-11-29, `/check review` on Sonnet): Approve with nits
+- 0 blockers, 0 major, 6 minor, 5 nits (`docs/reviews/2026-11-29-feat-tracer-bullet.md`). Minors: per mode neighbourhood (already deferred to Step 7); inference peak memory includes optimiser state; setup errors before the `try` leave no run.json; `--compare` does not check seed, commit or case lists; AMP skipped step branch untested; table prints `--` where AC-9 says `n/a` for missing memory. Not fixed yet. Ticked scope `Review it`.
 ### Step 5 test (2026-11-29, `/test tracer bullet`): 145 passed
 - Scope was the branch diff (nothing uncommitted; AI default). Extended `tests/test_tracer.py` with 12 gap tests tagged by AC: interrupted (exit 130) and generic failure exits, missing data folder and missing input file (no folder written), failed status, loss signal and the CUDA only memory limit in the full check, NaN handling and config hash in `--compare`, `make_table.py` refusing a failed run, the two empty rule counts, dashes for undefined AUROC and CPU memory, CPU timing.
 - Gates: ruff passed; pytest 145 passed, 3 deselected. Ticked scope `Test it`.
