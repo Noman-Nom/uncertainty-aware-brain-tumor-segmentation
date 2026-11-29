@@ -105,7 +105,8 @@ def test_combo_cfg_sets_one_combination_and_leaves_the_config_alone():
     assert t["amp"] is False and c["infer"]["amp"] is False
     assert t["iterations"] == 200 and t["warmup"] == 4 and t["track_norm"] is True
     assert "grad_clip" not in t
-    assert cfg["train"]["patch"] == [96] * 3 and cfg["train"]["grad_clip"] == 0.0
+    assert cfg["train"]["patch"] == load_config(FOLDER / "config.toml")["train"]["patch"]
+    assert "grad_clip" in cfg["train"]  # the copy was changed, not the original
 
 
 # ------------------------------------------------------------------ CPU smoke (AC-5)
@@ -300,3 +301,14 @@ def test_smi_fields_parse_one_by_one(monkeypatch):
 
     monkeypatch.setattr(memory_test.subprocess, "run", missing)
     assert memory_test.smi_sample() == (None, None, None, None)
+
+
+def test_config_matches_the_committed_laptop_memory_test():
+    """Spec 0004, AC-6 and AC-9: the config's patch, amp, clip and roi come from the one
+    authority, memory_test.laptop.json (train.py checks this again before training)."""
+    mt = json.loads((FOLDER / "memory_test.laptop.json").read_text())
+    t, inf = (load_config(FOLDER / "config.toml")[k] for k in ("train", "infer"))
+    assert mt["pass"] is True
+    assert t["patch"] == [mt["chosen_patch"]] * 3 == inf["roi"]
+    assert t["amp"] is (mt["chosen_precision"] == "amp")
+    assert t["grad_clip"] == mt["grad_clip_suggested"] > 0

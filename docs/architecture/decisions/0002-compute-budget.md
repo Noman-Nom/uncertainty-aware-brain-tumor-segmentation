@@ -32,3 +32,17 @@ Code, tests, the tracer bullet, the GPU memory test, pilot timing and every RQ5 
 - The thesis states where training ran and where cost was measured.
 - The Kaggle dataset stays private.
 - Kaggle runs compete with the sibling's runs for one weekly quota, so the two plans must be coordinated.
+
+## Pilot timing
+
+### Laptop (measured 2026-11-29 by the human, spec 0004 AC-5 to AC-7)
+- Run `results/0003-baseline/memory_test/20261129-183230-113b0698/` (committed copy `experiments/0003-baseline/memory_test.laptop.json`), commit 2f4e638, Quadro T2000 with Max-Q Design, driver 580.178.04, the baseline model (4,810,074 parameters), 16 cached train cases, 200 steps per combination. About 15 minutes in all.
+- Rule AC-6 picked **patch 128, amp** (fallback patches 96, 64), `grad_clip` 2 (ceil of 2 x the p95 unscaled norm 0.768). All 6 combinations fit and were stable: 0 non finite losses, 0 skipped steps in steps 51 to 200.
+- Peak reserved memory, training: 158 / 168 MiB (64 amp / fp32), 298 / 396 MiB (96), 534 / 648 MiB (128). Float32 inference on the full 240 x 240 x 155 grid: 432, 488 and 634 MiB. All far below the 3,500 MiB limit.
+- Seconds per training iteration (steps 51 to 200): 0.118 / 0.136 (64 amp / fp32), 0.232 / 0.277 (96), 0.417 / 0.610 (128). Cache: 1.202 s per case.
+- Projected laptop hours for a 30,000 iteration planning run with 10 validation points (AC-7, planning only): 3.9 (64 amp), 4.1 (96 amp), **5.2 (128 amp)**, 6.8 (128 fp32).
+- Inference cost per full grid case at patch 128 (inputs for Step 7, RQ5; not a result yet): single pass 3.78 s fp32 and 1.76 s fp16; 8 flip TTA 32.5 s fp32 and 16.4 s fp16.
+
+### Kaggle
+Not measured yet. The `memory_test.py --timing-only --patch 128 --precision amp` pilot sets the training length (AC-10) once the three gates in spec 0004 are open.
+

@@ -1,9 +1,16 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 milestone 1 code built (branch `feat/baseline`, PR open); next: you run the laptop cache and memory test
+**Current phase:** Step 6 milestone 1 done (laptop memory test PASS: patch 128, amp; PR #6 ready for your review); next: merge PR #6, then milestone 2 in a new chat
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 6 milestone 1, task 6: laptop memory test (2026-11-29, the human ran it; the AI recorded it on `feat/baseline`)
+- `preprocess.py --splits train --limit 16`: 16 cases cached, 1.202 s per case. `memory_test.py`: **PASS: patch 128, amp** (run `20261129-183230-113b0698`, commit 2f4e638, about 15 minutes).
+- All 6 combinations fit and were stable (0 non finite, 0 skips in steps 51 to 200). Peak reserved: training 534 MiB and fp32 inference 634 MiB at 128 amp, far below 3,500. Fallback patches 96, 64. `grad_clip` 2 (p95 norm 0.768). 0.417 s per iteration at 128 amp; 5.2 projected laptop hours for 30,000 iterations (planning only).
+- Committed `experiments/0003-baseline/memory_test.laptop.json` (exact copy, no case IDs); config filled (patch and roi 128, amp true, grad_clip 2.0); ADR 0002 has a new "Pilot timing" section (laptop part; Kaggle not measured). New test locks config = laptop json. Spec task 6 and scope milestone 1 ticked.
+- Gates: ruff passed; pytest 214 passed, 3 deselected.
+- Observations, not results: the smallest patch was the slowest at inference (6.2 s at 64 vs 3.8 s at 128 per fp32 full grid case, more windows); at 128, 8 flip TTA took 32.5 s fp32 and 16.4 s fp16 vs 3.78 and 1.76 s single (Step 7 RQ5 input). Memory headroom is large, so the 3,500 MiB rule never bound; 128 is simply the largest candidate.
+- AI defaults, human may override: (1) PR #6 moved from draft to ready now that task 6 is in; (2) `grad_clip = 2.0` written as a float, equal to the integer 2 in the json.
 ### Step 6 milestone 1 build: Trainer, cache script, memory test (2026-11-29, branch `feat/baseline`, spec 0004 build plan tasks 1 to 5)
 - `common/training.py`: `Trainer` (AdamW, `CosineAnnealingLR` when `warmup = 0`, else warm up then cosine to exactly 0; unscaled `grad_norm` via `clip_grad_norm_`; clip off when absent, None or `<= 0`; `make_loss(terms=True)`; `NonFiniteLoss.failure`; `state_dict`). `train_loop` rebuilt on it. `common/model.py` `infer_amp` (AC-3). `common/cache.py` `with_cache_dir`.
 - `experiments/0003-baseline/`: `config.toml` (spec values, measured placeholders kept), `preprocess.py` (AC-1), `memory_test.py` (AC-5 to AC-7: one child process per combination, the AC-6 rule as the pure function `select`).
@@ -148,12 +155,12 @@
 - `writing/refs.bib` 19 entries, **all unverified**.
 
 ## In progress
-- Step 6 milestone 1: code done, your laptop run (task 6) open. Draft PR #6 on `feat/baseline` (do not merge before task 6).
+- Step 6 milestone 1: done; PR #6 waits for your merge.
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- You (laptop, branch `feat/baseline`): `uv run python experiments/0003-baseline/preprocess.py --splits train --limit 16`, then `uv run python experiments/0003-baseline/memory_test.py`; paste the last two lines of each. Then a chat commits `memory_test.laptop.json`, fills the config (patch, amp, grad_clip, roi) and ADR 0002's laptop timing (task 6).
+- You: review and merge PR #6 (then a chat checks every branch commit reached `main`).
 - Then Step 6 milestone 2 (new chat): `/develop baseline` builds `train.py`, resume, evaluate, table, check (AC-8 to AC-19).
 - Human: choose how Kaggle clones the private repo (read only token in Kaggle Secrets, recommended, or a public repo).
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.

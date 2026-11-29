@@ -233,7 +233,7 @@ Tracer Bullet: each milestone thickens the working tracer path and ends in somet
 3. [x] `predict_probs` reads `[infer] amp` when present, with a test for both branches, satisfies **AC-3**
 4. [x] `config.toml` and `preprocess.py` (`--splits`, `--limit`, `--verify`, disk check, test refusal) with tests on a synthetic raw folder, satisfies **AC-1**, **AC-4**
 5. [x] `memory_test.py` with the child process per combination, the selection rule as a pure function with its branch tests, and a CPU smoke test of one tiny combination, satisfies **AC-5**, **AC-6**, **AC-7**
-6. [ ] You run on the laptop: `preprocess.py --splits train --limit 16`, then `memory_test.py`; paste the last two lines. The AI then commits `memory_test.laptop.json`, fills the config (patch, amp, grad_clip, roi), ADR 0002's laptop pilot timing and the tracker, satisfies **AC-6**, **AC-7**, **AC-21**
+6. [x] You run on the laptop: `preprocess.py --splits train --limit 16`, then `memory_test.py`; paste the last two lines. The AI then commits `memory_test.laptop.json`, fills the config (patch, amp, grad_clip, roi), ADR 0002's laptop pilot timing and the tracker, satisfies **AC-6**, **AC-7**, **AC-21**
 
 *Milestone 2 (branch, PR 2)*
 7. [ ] `train.py`: cases and leakage guards, config invariants, `iterations_rule`, run record, validation and selection, the write order, `--quick`, `--seed`, `--cache-dir`, satisfies **AC-8**, **AC-9**, **AC-10**, **AC-11**, **AC-14**
