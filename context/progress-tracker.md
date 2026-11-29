@@ -1,9 +1,17 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 6 milestone 1 done (laptop memory test PASS: patch 128, amp; PR #6 ready for your review); next: merge PR #6, then milestone 2 in a new chat
+**Current phase:** Step 6 milestone 2 code built (tasks 7 to 10, branch `feat/baseline-train`, draft PR stacked on #6); next: you merge PR #6, then run the quick GPU check (task 11)
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 6 milestone 2 build: train, resume, evaluate, table, check (2026-11-29, branch `feat/baseline-train`, spec 0004 build plan tasks 7 to 10)
+- `experiments/0003-baseline/train.py`: config guards on the base config (roi = patch, clip set, `warmup = iterations // 50`, 10 val points), memory test match, `iterations_rule` (AC-10, pure), cache and leakage guards (all train cases `train`, all selection cases `val`, disjoint patients), `run.json` at once, validation every `val_every` with the AC-11 write order (`val_log.csv`, `best.pt`, `last.pt`, `run.json`), `last.pt` every `checkpoint_every`, `--quick`, `--seed`, `--cache-dir`, `--resume` (guards, logs cut back, `val_history` rebuilt from `val_log.csv`, orphan `best.pt` renamed), `train.pid`, SIGTERM as interrupted (exit 130), non finite loss as failed with the `failure` record (exit 1).
+- `evaluate.py` (AC-15, `metrics_val.csv`), `make_table.py` (AC-16, timepoints averaged per patient first), `check_baseline.py` (AC-17, AC-18, `--structure-only`).
+- Tests: `tests/test_baseline_train.py` (35, CPU, synthetic cache with two patients that have two timepoints): rules and guards, happy path through evaluate, table and check, NaN failure, other error, interrupt and resume, orphan, resume refusals, determinism with 0 and 2 workers, seed override, table averaging on a known answer.
+- Gates: ruff passed; pytest 249 passed, 3 deselected.
+- Not run: no real data, no GPU. Task 11 (your quick GPU run) is open, so the scope milestone 2 box stays open.
+- **Spec inconsistency, for `/architect`:** AC-14 pins quick at `iterations = 200, val_every = 100` (2 val points), but AC-9 and the Key invariants say `val_every x 10 = iterations` holds "for the quick values alike". The build checks the invariants on the base config before the quick override and keeps the literal quick values. Fix the spec wording with `/architect baseline: quick run invariants`.
+- AI defaults, human may override: (1) milestone 2 is on a new branch stacked on `feat/baseline` (PR #6 is still open), with a draft PR to `main` that says "merge #6 first"; (2) the invariants are checked on the base config, before `--quick` (the inconsistency above); (3) `--quick` also skips the length rule, not only the memory test match (no Kaggle pilot exists yet); (4) the rule's `cache_cases` is the train plus val count of `splits.csv` (1,070, the AC-1 default cache), and `seconds_per_case` and `val_s` come from `timing.json` (the pilot's GPU), not the local `cache.json`; (5) a full run without `timing.kaggle.json` exits 2, and a timing file for another patch or precision is refused; (6) a hidden test hook `--quick-iterations` (even, at least 50, so the warm up stays above 0 and the scheduler is the real one); real runs never set it; (7) a quick `evaluate.py` scores every cached val case (both timepoints), a full one all 184; (8) when a resume renames an orphan `best.pt`, the earlier best weights were already overwritten, so the best score is reset and the next val point writes a new `best.pt` (`best_reset_from` in `orphans`); (9) `--structure-only` skips: not quick, 10 val points, AC-17, the full counts (886, 168, 552), the memory test match and the length rule; (10) "HD95 median, both masks non empty": case rows with both non empty, averaged per patient, then the median; (11) `--resume` uses the run's own `config.toml`, refuses `--quick` and `--seed`, accepts `--cache-dir` (Kaggle `/tmp`), and does not refuse a `train.pid` from another host; (12) `failed_iteration` is the iteration in progress, kept only for status `failed`; (13) the `seconds` log column is data wait plus step, without validation; (14) loader workers ignore SIGTERM, only the main process stops; (15) the test file loads the baseline scripts by file path, because the tracer also has a `make_table.py`.
 ### Step 6 milestone 1, task 6: laptop memory test (2026-11-29, the human ran it; the AI recorded it on `feat/baseline`)
 - `preprocess.py --splits train --limit 16`: 16 cases cached, 1.202 s per case. `memory_test.py`: **PASS: patch 128, amp** (run `20261129-183230-113b0698`, commit 2f4e638, about 15 minutes).
 - All 6 combinations fit and were stable (0 non finite, 0 skips in steps 51 to 200). Peak reserved: training 534 MiB and fp32 inference 634 MiB at 128 amp, far below 3,500. Fallback patches 96, 64. `grad_clip` 2 (p95 norm 0.768). 0.417 s per iteration at 128 amp; 5.2 projected laptop hours for 30,000 iterations (planning only).
@@ -156,12 +164,15 @@
 
 ## In progress
 - Step 6 milestone 1: done; PR #6 waits for your merge.
+- Step 6 milestone 2: code and tests built (tasks 7 to 10); draft PR stacked on #6; task 11 (your quick GPU run) open.
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
 - Step 7 analysis spec: settle the two Deferred items in `docs/scope/thesis/scope.md` (S6 neighbourhood per mode or shared; confidence gap vs entropy) before the prereg tag.
-- You: review and merge PR #6 (then a chat checks every branch commit reached `main`).
-- Then Step 6 milestone 2 (new chat): `/develop baseline` builds `train.py`, resume, evaluate, table, check (AC-8 to AC-19).
+- You: review and merge PR #6 first (then a chat checks every branch commit reached `main`), then the milestone 2 PR.
+- You (task 11, laptop GPU, a few minutes): `uv run python experiments/0003-baseline/preprocess.py --splits val --limit 8`, then `uv run python experiments/0003-baseline/train.py --quick`, then with R the printed run folder: `uv run python experiments/0003-baseline/evaluate.py --run R`, `uv run python experiments/0003-baseline/make_table.py --run R`, `uv run python experiments/0003-baseline/check_baseline.py R --structure-only`. Paste the last two lines of each.
+- `/architect baseline: quick run invariants` (the AC-14 vs AC-9 wording, see the milestone 2 entry).
+- Then Step 6 milestone 3 (new chat): `KAGGLE.md` and the Kaggle pilot, once the three gates are open.
 - Human: choose how Kaggle clones the private repo (read only token in Kaggle Secrets, recommended, or a public repo).
 - Step 7 spec: TTA timing scope (move flips and averaging to the GPU, or time passes only) before RQ5.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.

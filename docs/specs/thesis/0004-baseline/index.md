@@ -235,11 +235,11 @@ Tracer Bullet: each milestone thickens the working tracer path and ends in somet
 5. [x] `memory_test.py` with the child process per combination, the selection rule as a pure function with its branch tests, and a CPU smoke test of one tiny combination, satisfies **AC-5**, **AC-6**, **AC-7**
 6. [x] You run on the laptop: `preprocess.py --splits train --limit 16`, then `memory_test.py`; paste the last two lines. The AI then commits `memory_test.laptop.json`, fills the config (patch, amp, grad_clip, roi), ADR 0002's laptop pilot timing and the tracker, satisfies **AC-6**, **AC-7**, **AC-21**
 
-*Milestone 2 (branch, PR 2)*
-7. [ ] `train.py`: cases and leakage guards, config invariants, `iterations_rule`, run record, validation and selection, the write order, `--quick`, `--seed`, `--cache-dir`, satisfies **AC-8**, **AC-9**, **AC-10**, **AC-11**, **AC-14**
-8. [ ] Resume (`checkpoint_every`, `train.pid`, `val_history` rebuilt from `val_log.csv`, orphan rule) and failure handling (SIGTERM, `.failure`), satisfies **AC-12**, **AC-13**
-9. [ ] `evaluate.py`, `make_table.py`, `check_baseline.py`, satisfies **AC-15**, **AC-16**, **AC-17**, **AC-18**
-10. [ ] Synthetic cache tests: happy path, resume, NaN, leakage, determinism, satisfies **AC-19** and the scenarios above
+*Milestone 2 (branch `feat/baseline-train`, PR 2, stacked on PR 1)*
+7. [x] `train.py`: cases and leakage guards, config invariants, `iterations_rule`, run record, validation and selection, the write order, `--quick`, `--seed`, `--cache-dir`, satisfies **AC-8**, **AC-9**, **AC-10**, **AC-11**, **AC-14**
+8. [x] Resume (`checkpoint_every`, `train.pid`, `val_history` rebuilt from `val_log.csv`, orphan rule) and failure handling (SIGTERM, `.failure`), satisfies **AC-12**, **AC-13**
+9. [x] `evaluate.py`, `make_table.py`, `check_baseline.py`, satisfies **AC-15**, **AC-16**, **AC-17**, **AC-18**
+10. [x] Synthetic cache tests: happy path, resume, NaN, leakage, determinism, satisfies **AC-19** and the scenarios above
 11. [ ] You run one `train.py --quick` on the laptop GPU on the 16 cached cases plus 4 cached val cases, then `check_baseline.py --structure-only`, satisfies **AC-14**
 
 *Milestone 3 (after milestone 2, on `main` or with PR 2)*

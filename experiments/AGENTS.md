@@ -1,7 +1,7 @@
 # experiments/
 
 ## Overview
-Code for all thesis experiments: data audit, splits, training, uncertainty, evaluation. Built so far: `common/` (spec 0002, ported from qarar-research 62caa5e; `training.py` ported stripped and `uncertainty.py` new in spec 0003), `0000-data-audit`, `0001-splits`, `0002-tracer-bullet` (spec 0003), `0003-baseline` milestone 1 (spec 0004: `preprocess.py`, `memory_test.py`; `train.py` and the rest in milestone 2) and `0006-literature`. The pipeline these folders implement is in `docs/architecture/system-overview.md` (stages S0 to S10).
+Code for all thesis experiments: data audit, splits, training, uncertainty, evaluation. Built so far: `common/` (spec 0002, ported from qarar-research 62caa5e; `training.py` ported stripped and `uncertainty.py` new in spec 0003), `0000-data-audit`, `0001-splits`, `0002-tracer-bullet` (spec 0003), `0003-baseline` milestones 1 and 2 (spec 0004: `preprocess.py`, `memory_test.py`, `train.py`, `evaluate.py`, `make_table.py`, `check_baseline.py`; `KAGGLE.md` in milestone 3) and `0006-literature`. The pipeline these folders implement is in `docs/architecture/system-overview.md` (stages S0 to S10).
 
 ## Stack
 Python 3.12, PyTorch, MONAI, NiBabel, NumPy, SciPy, pandas (ADR 0001, installed; versions in `uv.lock`). 4 GB GPU: patch training, batch size 1, mixed precision.
@@ -15,7 +15,7 @@ Folder numbers are build order. Each folder holds its scripts, one config, and a
 | `0000-data-audit` | S0 | prerequisite | `audit.py`, `check_audit.py` |
 | `0001-splits` | S1 | prerequisite, leakage | `make_splits.py`, `check_splits.py` |
 | `0002-tracer-bullet` | S0 to S9, tiny | pipeline works end to end | `run_tracer.py`, `check_tracer.py` |
-| `0003-baseline` | S2, S3 (+ GPU memory test), Step 6, spec 0004 | RQ1 | `preprocess.py`, `memory_test.py` (built); `train.py`, `evaluate.py`, `make_table.py`, `check_baseline.py` (milestone 2) |
+| `0003-baseline` | S2, S3 (+ GPU memory test), Step 6, spec 0004 | RQ1 | `preprocess.py`, `memory_test.py`, `train.py`, `evaluate.py`, `make_table.py`, `check_baseline.py` (built); `KAGGLE.md` (milestone 3) |
 | `0004-uncertainty` | S4, S5, S8 | RQ1, RQ5, inputs for RQ2 to RQ4 | `infer.py`, `make_table.py` |
 | `0005-error-detection` | S6, S7, S9 | RQ2, RQ3, RQ4 | `evaluate.py`, `stats.py`, `make_table.py` |
 | `0006-literature` | review tooling (ADR 0003) | literature map, not an RQ | `fetch_papers.py` (ported from qarar-research 62caa5e) |
@@ -40,6 +40,7 @@ Each experiment documents run, check and (later) regenerate table in its script 
 - S1 split (human, after the audit): `uv run python experiments/0001-splits/make_splits.py`. Check: `uv run python experiments/0001-splits/check_splits.py`; reproduce with `--out /tmp/splits.csv` then `check_splits.py --compare /tmp/splits.csv`
 - Tracer (spec 0003; slow, human, twice with the same seed): `uv run python experiments/0002-tracer-bullet/run_tracer.py --run-name gpu-a` (and `gpu-b`). Check: `.../check_tracer.py results/0002-tracer-bullet/gpu-a [--compare results/0002-tracer-bullet/gpu-b]`. Table: `.../make_table.py results/0002-tracer-bullet/gpu-a`, then `cd writing/tracer && latexmk -xelatex tracer.tex` (PDF not committed)
 - Baseline milestone 1 (spec 0004; slow, human, laptop): `uv run python experiments/0003-baseline/preprocess.py --splits train --limit 16`, then `uv run python experiments/0003-baseline/memory_test.py` (6 child processes, prints `PASS: patch <p>, <precision>` or `FAIL: ...`). Cache check: `preprocess.py --verify`. Kaggle pilot later: `memory_test.py --timing-only --patch <p> --precision <amp|fp32> --cache-dir /tmp/...`. Never `--splits test` (exit 2)
+- Baseline milestone 2 (spec 0004; slow, human): quick check on the laptop `uv run python experiments/0003-baseline/train.py --quick` (after `preprocess.py --splits val --limit 8`), then `.../evaluate.py --run R`, `.../make_table.py --run R`, `.../check_baseline.py R --structure-only`. Full run (Kaggle, milestone 3): `train.py` with no flags, refused (exit 2) until `timing.kaggle.json` exists and `iterations` equals `iterations_rule`. Resume: `train.py --resume R [--cache-dir /tmp/...]`. Exit codes: 0 ok, 1 failed, 130 interrupted, 2 guard
 - Every writer calls `common.data.assert_writable_output` first, so nothing is ever written under `BRATS_DATA_DIR`.
 - `common/metrics.py` `HD95_EMPTY_MM` is set from our audit: 373.13 mm, the diagonal of the 240 x 240 x 155 grid at 1 mm (`data/audit-summary.md`). A new grid needs a new audit.
 
