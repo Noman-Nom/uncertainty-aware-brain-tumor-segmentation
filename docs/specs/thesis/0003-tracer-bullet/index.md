@@ -1,7 +1,7 @@
 # 0003. Tracer bullet: one thin run from BraTS files to a table in a PDF
 
 **Date**: 2026-11-29
-**Status**: Proposed
+**Status**: In Progress
 **Scope feature**: row 2, "Tracer bullet: tiny end to end" (`docs/scope/thesis/scope.md`)
 **Code folder**: `experiments/0002-tracer-bullet/` (folder numbers are build order, spec numbers are spec order; the two differ on purpose)
 
@@ -168,15 +168,15 @@ These settle what the builder would otherwise have to invent.
 
 Tracer Bullet order: the thinnest piece of each stage first, wired end to end on synthetic data, then the real run. `/develop` works on branch `feat/tracer-bullet`.
 
-1. `common/uncertainty.py`: `FLIP_AXES`, `tta_probs` (streamed mean and variance), `binary_entropy`, `confidence_gap`, with `tests/test_common_uncertainty.py` (flip back toy test, known entropy values). Satisfies **AC-3**, **AC-4**, **AC-5**.
-2. `common/metrics.py`: add `neighbourhood`, `auroc`, `error_detection`, with known answer tests in `tests/test_common_metrics.py`. Satisfies **AC-7**.
-3. `common/training.py`: **ported stripped** from qarar-research 62caa5e `experiments/common/training.py`, as spec 0002 decision 1 requires (header line names the source; the Step 8 acknowledgement already covers it). Keep and adapt only what this spec uses: `NonFiniteLoss`, `cycle`, `loss_window`, `failed_reason`, `save_checkpoint`, and the AMP step with its non finite check and skipped step count. Drop everything about missing modality patterns and strategies, `validate` and `selection_score`, and the resume path (`full_state`, `rng_state`, `keep_rows`, `_resume_record`); Step 6 ports resume with its own test. Calls change to our `RunRecord(extra_keys=..., defaults=...)`. Expose the API in the table above (`make_loss`, `train_loop`, `save_checkpoint`, `NonFiniteLoss`); cosine lr with no warm up. No sibling number (iterations, lr, sizes) is carried over. Add `tests/test_common_training.py` (3 CPU steps, NaN guard). Update the "deferred to Step 5" lines in `experiments/AGENTS.md` and `docs/whats-built.md`. Satisfies **AC-2**, **AC-11**.
-4. `experiments/0002-tracer-bullet/config.toml` and `run_tracer.py` (select, load, train, save `last.pt`, warm up, single and TTA per val case with timing, S5 and S6 rows, map for the first val case, `run.json` lifecycle and failure handling). Satisfies **AC-1**, **AC-2**, **AC-3**, **AC-5**, **AC-6**, **AC-7**, **AC-8**, **AC-11**.
-5. `tests/test_tracer.py`: the synthetic end to end run twice on CPU (happy path, determinism, NaN loss, existing folder). Satisfies **AC-12**, **AC-14**.
-6. `make_table.py` and `writing/tracer/tracer.tex`, plus a `.gitignore` rule for the tracer PDF and build files if none covers them. Satisfies **AC-9**, **AC-10**.
-7. `check_tracer.py` with `--compare` and `--atol`, and its tests (a good synthetic run passes, a broken one fails, a test split case fails). Satisfies **AC-1**, **AC-12**, **AC-13**.
-8. Docs: commands in `experiments/AGENTS.md` and the script docstrings, `docs/whats-built.md`, `context/progress-tracker.md`. Run the fast gates. Satisfies **AC-14**.
-9. You run the slow part (the AI prints the commands and waits for your last lines): two GPU runs with the same seed, `check_tracer.py` on each and `--compare`, then `make_table.py` and the tracer PDF build. Satisfies **AC-2**, **AC-8**, **AC-10**, **AC-12**, **AC-14**.
+1. [x] `common/uncertainty.py`: `FLIP_AXES`, `tta_probs` (streamed mean and variance), `binary_entropy`, `confidence_gap`, with `tests/test_common_uncertainty.py` (flip back toy test, known entropy values). Satisfies **AC-3**, **AC-4**, **AC-5**.
+2. [x] `common/metrics.py`: add `neighbourhood`, `auroc`, `error_detection`, with known answer tests in `tests/test_common_metrics.py`. Satisfies **AC-7**.
+3. [x] `common/training.py`: **ported stripped** from qarar-research 62caa5e `experiments/common/training.py`, as spec 0002 decision 1 requires (header line names the source; the Step 8 acknowledgement already covers it). Keep and adapt only what this spec uses: `NonFiniteLoss`, `cycle`, `loss_window`, `failed_reason`, `save_checkpoint`, and the AMP step with its non finite check and skipped step count. Drop everything about missing modality patterns and strategies, `validate` and `selection_score`, and the resume path (`full_state`, `rng_state`, `keep_rows`, `_resume_record`); Step 6 ports resume with its own test. Calls change to our `RunRecord(extra_keys=..., defaults=...)`. Expose the API in the table above (`make_loss`, `train_loop`, `save_checkpoint`, `NonFiniteLoss`); cosine lr with no warm up. No sibling number (iterations, lr, sizes) is carried over. Add `tests/test_common_training.py` (3 CPU steps, NaN guard). Update the "deferred to Step 5" lines in `experiments/AGENTS.md` and `docs/whats-built.md`. Satisfies **AC-2**, **AC-11**.
+4. [x] `experiments/0002-tracer-bullet/config.toml` and `run_tracer.py` (select, load, train, save `last.pt`, warm up, single and TTA per val case with timing, S5 and S6 rows, map for the first val case, `run.json` lifecycle and failure handling). Satisfies **AC-1**, **AC-2**, **AC-3**, **AC-5**, **AC-6**, **AC-7**, **AC-8**, **AC-11**.
+5. [x] `tests/test_tracer.py`: the synthetic end to end run twice on CPU (happy path, determinism, NaN loss, existing folder). Satisfies **AC-12**, **AC-14**.
+6. [x] `make_table.py` and `writing/tracer/tracer.tex`, plus a `.gitignore` rule for the tracer PDF and build files if none covers them. Satisfies **AC-9**, **AC-10**.
+7. [x] `check_tracer.py` with `--compare` and `--atol`, and its tests (a good synthetic run passes, a broken one fails, a test split case fails). Satisfies **AC-1**, **AC-12**, **AC-13**.
+8. [x] Docs: commands in `experiments/AGENTS.md` and the script docstrings, `docs/whats-built.md`, `context/progress-tracker.md`. Run the fast gates. Satisfies **AC-14**.
+9. [ ] You run the slow part (the AI prints the commands and waits for your last lines): two GPU runs with the same seed, `check_tracer.py` on each and `--compare`, then `make_table.py` and the tracer PDF build. Satisfies **AC-2**, **AC-8**, **AC-10**, **AC-12**, **AC-14**.
 
 ## Consequences
 

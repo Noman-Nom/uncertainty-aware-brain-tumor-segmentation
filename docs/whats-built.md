@@ -1,6 +1,6 @@
 # What's built
 
-**Last updated:** 2026-11-29, Step 5 tracer bullet spec written (0003, not built yet)
+**Last updated:** 2026-11-29, Step 5 tracer bullet built (branch `feat/tracer-bullet`); ruff passed, pytest 133 passed, 3 deselected
 **Last full check:** the proposal builds with `latexmk -xelatex` to 7 pages. Fast gates pass: `ruff check .`, `pytest -q` (2 passed, 3 slow deselected); slow env tests 3 passed (human). pytest 11 passed after the Step 3 port. Citations verified (Step 3, `docs/literature/index.md`). Not run: CI, any experiment.
 
 | # | Feature | Status | What it gives you |
@@ -11,7 +11,7 @@
 | C | Python environment | done, all tests pass | uv env from `uv.lock`, ruff and pytest config, `tests/test_env_smoke.py` |
 | D | Literature map | done | `experiments/0006-literature/fetch_papers.py` (OpenAlex, logged), 19 refs checked, 4 added, notes in `docs/literature/review-notes.md`, revised gap |
 | E | Data layer (S0, S1, S2 code) | done: audit run, split committed, 99 tests pass | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
-| F | Tracer bullet (S0 to S9, tiny) | designed, not built | spec `docs/specs/thesis/0003-tracer-bullet/` (Proposed); code planned in `experiments/0002-tracer-bullet/` |
+| F | Tracer bullet (S0 to S9, tiny) | built, fast tests pass; GPU runs not yet done | `experiments/0002-tracer-bullet/` (run, check, table), `common/` training, uncertainty, error detection; spec 0003 (In Progress) |
 | B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup
@@ -31,4 +31,8 @@ Search: `uv run python experiments/0006-literature/fetch_papers.py search "<quer
 ## E. Data layer (spec 0002, ported from qarar-research 62caa5e)
 Audit (human, slow): `uv run python experiments/0000-data-audit/audit.py && uv run python experiments/0000-data-audit/summarize.py`. Split (human, after the audit): `uv run python experiments/0001-splits/make_splits.py && uv run python experiments/0001-splits/check_splits.py`.
 Fast gates 2026-11-29: ruff all passed; pytest 98 passed, 1 skipped (`test_committed_split_has_no_leakage`, waits for `splits.csv`), 3 slow deselected; `check_audit.py` OK on the toy case and 3 real cases.
-Part B 2026-11-29: audit 1,251 cases / 1,133 patients, one grid 240x240x155 at 1 mm; `HD95_EMPTY_MM` 373.13 mm; `data/splits/splits.csv` 797 / 168 / 168 patients; pytest 99 passed, 0 skipped. Not yet: `training.py`, `uncertainty.py` (Step 5), `data/manifest.csv` with sha256.
+Part B 2026-11-29: audit 1,251 cases / 1,133 patients, one grid 240x240x155 at 1 mm; `HD95_EMPTY_MM` 373.13 mm; `data/splits/splits.csv` 797 / 168 / 168 patients; pytest 99 passed, 0 skipped. Not yet: `data/manifest.csv` with sha256. (`training.py` and `uncertainty.py` landed in Step 5, section F.)
+
+## F. Tracer bullet (spec 0003)
+Run (slow, the human, laptop GPU, twice): `uv run python experiments/0002-tracer-bullet/run_tracer.py --run-name gpu-a` and `--run-name gpu-b`. Check: `uv run python experiments/0002-tracer-bullet/check_tracer.py results/0002-tracer-bullet/gpu-a --compare results/0002-tracer-bullet/gpu-b`. Table: `uv run python experiments/0002-tracer-bullet/make_table.py results/0002-tracer-bullet/gpu-a`, then `cd writing/tracer && latexmk -xelatex tracer.tex`.
+Outputs in `results/0002-tracer-bullet/<run>/`: `run.json`, `config.toml`, `train_log.csv`, `last.pt`, `metrics.csv` (case x mode x region: Dice, HD95, AUROC), `cost.csv`, `maps/<case>.npz`. Fast tests: `test_common_uncertainty.py`, `test_common_training.py`, `test_tracer.py`, plus error detection tests in `test_common_metrics.py`. GPU runs: not done yet.
