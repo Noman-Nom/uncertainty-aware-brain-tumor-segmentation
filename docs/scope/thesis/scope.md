@@ -12,7 +12,7 @@ Train a compact 3D U-Net on BraTS 2023 GLI and test whether TTA uncertainty find
 | A  | Repo, environment, AI setup           | Foundation | done        |
 | B  | Proposal and supervisor-approved RQs  | Foundation | in-progress |
 | 1  | Literature map and verified citations | Slice 1    | planned     |
-| 2  | Tracer bullet: tiny end to end        | Slice 1    | planned     |
+| 2  | Tracer bullet: tiny end to end        | Slice 1    | in-progress |
 | 3  | Dataset audit and download notes      | Slice 2    | planned     |
 | 4  | Patient-level split and leakage test  | Slice 2    | planned     |
 | 5  | Preprocessing and exploration         | Slice 2    | planned     |
@@ -37,11 +37,16 @@ Proves the question is worth asking and that one tiny pipeline runs end to end.
 - [ ] Review it (fresh model): `/check review`
 - [ ] Document it: `/document`
 
-### 2. Tracer bullet: tiny end to end · Beta · planned
+### 2. Tracer bullet: tiny end to end · Beta · in-progress
 **Done when:** one script loads about 5 BraTS cases, trains a tiny 3D U-Net for a few steps, runs TTA, and writes one Dice and one AUROC to `results/`, with the same numbers on a second run with the same seed.
+**Spec:** [0003](../../specs/thesis/0003-tracer-bullet/index.md)
 
-- [ ] Design it (spec): `/architect tracer bullet`
+- [x] Design it (spec): `/architect tracer bullet`
 - [ ] Build it: `/develop tracer bullet`
+  - [ ] Shared pieces in `common/`: flip TTA and entropy, AUROC and neighbourhood, training loop (AC-2 to AC-5, AC-7)
+  - [ ] `run_tracer.py` with its synthetic end to end and determinism tests (AC-1 to AC-8, AC-11, AC-12)
+  - [ ] `make_table.py`, tracer PDF and `check_tracer.py` (AC-9, AC-10, AC-13)
+  - [ ] Your two GPU runs, compare, table and PDF (AC-2, AC-8, AC-10, AC-12, AC-14)
 - [ ] Verify it: `/check verify tracer bullet`
 - [ ] Test it: `/test tracer bullet`
 - [ ] Review it (fresh model): `/check review`

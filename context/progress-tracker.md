@@ -1,9 +1,16 @@
 # Progress Tracker
 **Update this file in the same change that moves the work, not afterwards.**
-**Current phase:** Step 4 merged into `main` (PR #3 and #4, plus lint fix 53de3c4); next: Step 5 tracer bullet in a new chat (`/architect tracer bullet`)
+**Current phase:** Step 5 tracer bullet designed (spec `docs/specs/thesis/0003-tracer-bullet/`, Proposed); next: `/develop tracer bullet` in a new chat, on branch `feat/tracer-bullet`
 **Last updated:** 2026-11-29
 
 ## Done
+### Step 5 design: tracer bullet spec (2026-11-29, on `main`, spec `docs/specs/thesis/0003-tracer-bullet/`)
+- `/architect tracer bullet` wrote `index.md` (14 ACs, build plan, pinned build details), `rationale.md` (3 options, 20 AI defaults) and `verify.md` (fast and slow checks). Status Proposed; scope row 2 now in-progress with the spec link and 4 build milestones.
+- Design: 3 train + 2 val patients (timepoint 0) via `select_cases`; tiny UNet (8 to 64 channels), 64^3 patches, 150 steps, AMP; single pass and 8 flip TTA from the same weights; entropy map; AUROC per region inside a radius 5 Euclidean neighbourhood; cost per mode; table in `writing/tables/0002-tracer-bullet.tex` and a tracer PDF in `writing/tracer/`. Code folder `experiments/0002-tracer-bullet/`.
+- `common/training.py` is ported stripped from qarar-research 62caa5e (spec 0002 decision 1), resume path dropped until Step 6.
+- Cross check by another model (Sonnet): 33 items (gaps, soundness, nits), all applied except 2 that needed no change. Main fixes: no small p or CI below n = 6, GPU compare gates loss (1e-4), Dice and AUROC (1e-3), memory limit 3500 MiB, `check_tracer.py --structure-only`, run order with `set_seed` first, non `itertools` cycle, contiguous flips.
+- Not run: no code, no tests (spec only).
+- AI defaults, human may override: all 20 rows in `rationale.md` "AI defaults", including (1) `/scope` skipped, row 2 existed; (2) no questions asked, recommended pick taken at every turn; (3) References level none; (4) cross check on Sonnet; (5) spec accepted on your behalf (status stays Proposed until built).
 ### Step 4 review and fixes (2026-11-29, branch `feat/port-data-layer`)
 - `/check review` on Sonnet: Approve with nits, 0 blockers, 0 major, 5 minor, 7 nits (`docs/reviews/2026-11-29-feat-port-data-layer.md`).
 - All 5 minors fixed: one shared training recipe `_train_recipe` for the raw and cached paths (flip and intensity on both, label float32 on both, test `test_raw_and_cached_train_paths_match`); audit stats use finite voxels only (test `test_audit_logs_nan_and_keeps_stats_finite`); audit text copy committed as `data/audit-summary.md` with the `cases.csv` sha256; stale lines in `experiments/AGENTS.md` fixed; effect size and Spearman marked planned for Step 7.
@@ -89,12 +96,11 @@
 
 ## Next
 - Later: the 7 review nits (asserts to ValueError, check_splits relative paths, runlog nan in TOML, GPU memory check in Step 5).
-- Step 5 tracer bullet (ports `training.py` stripped; `RunRecord` uses `extra_keys=`).
+- Step 5 build: `/develop tracer bullet` (spec 0003, branch `feat/tracer-bullet`, PR), then the human runs the two GPU runs in `verify.md`.
 - Human: copy the official BraTS 2023 GLI citation list and data terms from the Synapse "Data Conditions" page into `docs/literature/index.md` and `data/DATA.md`; replace the `[CITE?]` in the proposal.
 - Human (optional): check the minor bib fields behind login pages (LNCS volumes 9351, 9901, 11384; NeurIPS pages 8024-8035).
 - Human or a later chat: open the official BraTS 2023 evaluation code and look for an empty-mask HD95 rule (record only; the protocol stays frozen).
 - Supervisor reads the proposal.
-- Milestone 2: tracer bullet (environment, tiny end to end run).
 
 ## Blocked / waiting on supervisor
 - Thesis template, page limit, deadlines, language, spelling.

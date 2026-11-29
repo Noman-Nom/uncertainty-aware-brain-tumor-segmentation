@@ -1,6 +1,6 @@
 # What's built
 
-**Last updated:** 2026-11-29, Step 4 data layer port (code, audit, split, review fixes: one shared training recipe, audit text copy in `data/audit-summary.md`)
+**Last updated:** 2026-11-29, Step 5 tracer bullet spec written (0003, not built yet)
 **Last full check:** the proposal builds with `latexmk -xelatex` to 7 pages. Fast gates pass: `ruff check .`, `pytest -q` (2 passed, 3 slow deselected); slow env tests 3 passed (human). pytest 11 passed after the Step 3 port. Citations verified (Step 3, `docs/literature/index.md`). Not run: CI, any experiment.
 
 | # | Feature | Status | What it gives you |
@@ -11,6 +11,7 @@
 | C | Python environment | done, all tests pass | uv env from `uv.lock`, ruff and pytest config, `tests/test_env_smoke.py` |
 | D | Literature map | done | `experiments/0006-literature/fetch_papers.py` (OpenAlex, logged), 19 refs checked, 4 added, notes in `docs/literature/review-notes.md`, revised gap |
 | E | Data layer (S0, S1, S2 code) | done: audit run, split committed, 99 tests pass | `experiments/common/` (data, metrics, model, seed, runlog, stats, cache), `0000-data-audit`, `0001-splits`, no-write guard; spec 0002 |
+| F | Tracer bullet (S0 to S9, tiny) | designed, not built | spec `docs/specs/thesis/0003-tracer-bullet/` (Proposed); code planned in `experiments/0002-tracer-bullet/` |
 | B | Proposal | built, not supervisor-reviewed | `writing/proposal/proposal.pdf`, 7 pages |
 
 ## A. Repo and AI setup
