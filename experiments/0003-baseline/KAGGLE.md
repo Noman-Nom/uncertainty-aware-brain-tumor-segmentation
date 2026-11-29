@@ -3,7 +3,7 @@
 You train the RQ1 baseline on a free Kaggle GPU (ADR 0002). This takes **two Kaggle sessions** with one AI commit in between, because `train.py` refuses a full run until the clone holds the Kaggle pilot's timing and the training length that the rule AC-10 picks from it:
 
 1. **Session A, the pilot** (short): data check, a 16 case cache, and `memory_test.py --timing-only` at the laptop's choice (patch 128, amp). It writes `timing.json`.
-2. **AI commit**: `timing.json` becomes `experiments/0003-baseline/timing.kaggle.json`; `iterations_rule` sets `iterations`, `val_every = iterations / 10` and `warmup = iterations // 50` in `config.toml`; ADR 0002 gets the Kaggle timing and the session projection. The AI then writes that commit's SHA into the Session B pin below.
+2. **AI commit**: `timing.json` becomes `experiments/0003-baseline/timing.kaggle.json`; `iterations_rule` sets `iterations`, `val_every = iterations / 10` and `warmup = iterations // 50` in `config.toml`; ADR 0002 gets the Kaggle timing and the session projection. The AI then writes that commit's SHA into the Session B pin below. Before that commit, the AI checks `timing.json`: `gpu` is not null and is the T4 name (`Tesla T4`, as torch reports it), `error` is null, `oom` is false, `patch` is 128, `precision` is `amp`, and `s_per_iter`, `val_s` and `seconds_per_case` are set. Any other value means no commit, and the plan goes back to the main chat.
 3. **Session B, the full run** (at most 11 projected hours, by AC-10): full cache, verify, train, evaluate, table, check.
 
 So "training gated on the pilot" (AC-20) holds across the two sessions: Session B trains only from a commit that contains the pilot's file, and `train.py` itself refuses (exit 2) when `iterations` does not match the rule.
@@ -59,6 +59,7 @@ def run(cmd):
 
 from kaggle_secrets import UserSecretsClient
 tok = UserSecretsClient().get_secret("GITHUB_READ_TOKEN")
+subprocess.run(["rm", "-rf", "/tmp/repo"], check=True)   # so the cell can run twice
 os.makedirs("/tmp/repo", exist_ok=True)
 os.chdir("/tmp/repo")
 for args in (["git", "init", "-q"],
@@ -76,6 +77,8 @@ assert head == PIN, f"STOP: HEAD {head} is not the pin {PIN}"
 print("commit", head)
 run("pip install -q uv")
 run("uv sync --frozen")
+run('uv run python -c "import torch; assert torch.cuda.is_available(), torch.version.cuda; '
+    'print(torch.cuda.get_device_name(0))"')   # never let the pilot or training fall back to CPU
 run("nvidia-smi --query-gpu=name,driver_version --format=csv,noheader")
 ```
 
@@ -171,7 +174,7 @@ Run it with **Save Version**, **Save & Run All (Commit)**. You can close the bro
 
 ## After a session dies
 
-`train.py` writes `last.pt` every 1,000 iterations and at every validation point, and Kaggle's stop signal (SIGTERM) ends it as `interrupted` (exit 130), so a resume loses at most 1,000 iterations. Kaggle saves the Output of a version that ran out of time only in some cases; if the dead version has no Output with the run folder, the run is lost and starts again in a new Session B.
+`train.py` writes `last.pt` every 1,000 iterations and at every validation point, and Kaggle's stop signal (SIGTERM) ends it as `interrupted` (exit 130), so a resume loses at most 1,000 iterations. Kaggle may not save the Output of a version that ran out of time or crashed; if the dead version has no Output with the run folder, the run is lost and starts again in a new Session B.
 
 1. New version with the same settings, inputs and secret, and the **same Session B pin**. **Add Input**: the dead version's Output.
 2. Run cells 1, 2 and B3 again. The cache in `/tmp` is gone; rebuilding it gives the same cache hash, which the resume checks.
