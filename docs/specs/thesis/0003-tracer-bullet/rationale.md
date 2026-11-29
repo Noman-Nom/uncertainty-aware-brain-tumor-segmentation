@@ -68,14 +68,14 @@ Recorded under the rule that the AI takes the recommended option and lists it (`
 | 10 | own rank based AUROC | scikit learn is not installed and would need an ADR | add scikit learn |
 | 11 | streamed TTA mean and variance | holds 2 maps, not 8 | store 8 maps |
 | 12 | GPU compare gates loss (1e-4), Dice and AUROC (1e-3), prints all differences; CPU test exact | some CUDA kernels have no deterministic version, and one boundary voxel moves HD95 by 1 mm or more | exact on GPU, or 1e-6 on everything |
-| 18 | p and CI printed as `n/a` below n = 6 | at n = 2 the exact p cannot go below 0.5, so a printed small p would mislead | print them anyway |
-| 19 | memory limit 3500 MiB, checked by `check_tracer.py` only | 4096 could never fail before an out of memory error | 4096 MiB |
-| 20 | cross check run on another model (Sonnet), all its fixes applied | the skill recommends it for a Beta feature | skip it |
 | 13 | map saved for one case, float16, `results/` only | storage budget and the medical data rule | no map file |
 | 14 | tracer PDF in `writing/tracer/`, not committed | the table is generated, the data rule applies | add it to the proposal |
 | 15 | `/scope` skipped | scope row 2 already exists with "Done when" | run `/scope` first |
 | 16 | `/develop` on `feat/tracer-bullet` with a PR | Step 5 is a milestone in `AGENTS.md` | on `main` |
 | 17 | cost: one warm up pass, CUDA synchronised timing, TTA never reuses the single pass | first call includes CUDA start up; reuse would understate TTA cost | no warm up |
+| 18 | p and CI printed as `n/a` below n = 6 | at n = 2 the exact p cannot go below 0.5, so a printed small p would mislead | print them anyway |
+| 19 | memory limit 3500 MiB, checked by `check_tracer.py` only | 4096 could never fail before an out of memory error | 4096 MiB |
+| 20 | cross check run on another model (Sonnet), all its fixes applied | the skill recommends it for a Beta feature | skip it |
 
 ### Evidence used
 

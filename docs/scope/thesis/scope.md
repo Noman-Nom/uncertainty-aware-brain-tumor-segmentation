@@ -38,7 +38,7 @@ Proves the question is worth asking and that one tiny pipeline runs end to end.
 - [ ] Document it: `/document`
 
 ### 2. Tracer bullet: tiny end to end · Beta · in-progress
-**Done when:** one script loads about 5 BraTS cases, trains a tiny 3D U-Net for a few steps, runs TTA, and writes one Dice and one AUROC to `results/`, with the same numbers on a second run with the same seed.
+**Done when:** one script loads about 5 BraTS cases, trains a tiny 3D U-Net for a few steps, runs TTA, and writes one Dice and one AUROC to `results/`, with the same numbers on a second run with the same seed (exact on CPU; within the spec 0003 AC-12 tolerances on GPU).
 **Spec:** [0003](../../specs/thesis/0003-tracer-bullet/index.md)
 
 - [x] Design it (spec): `/architect tracer bullet`
@@ -53,3 +53,7 @@ Proves the question is worth asking and that one tiny pipeline runs end to end.
 - [ ] Document it: `/document tracer bullet`
 
 Later slices are filled in by `/scope` when they start.
+
+## Deferred (decide in the Step 7 analysis spec, before the protocol is frozen)
+- S6 neighbourhood: per mode (from each mode's own predicted WT, as the tracer does) or shared between `single` and `tta`. It changes the voxel sets behind the H2 paired AUROC test. `from spec 0003`
+- `confidence_gap` (1 - max(p, 1 - p)) and single pass entropy give the same AUROC for a sigmoid output: keep them as one score for AUROC, or drop one. `from spec 0003`
